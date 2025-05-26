@@ -1,0 +1,28 @@
+@page "/types"
+@inject TypeService TypeService
+
+<h3>Types</h3>
+
+@if (types == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <ul>
+        @foreach (var type in types)
+        {
+            <li>@type.Ten</li>
+        }
+    </ul>
+}
+
+@code {
+    List<Models.Type> types;
+
+    protected override async Task OnInitializedAsync()
+    {
+        types = await TypeService.GetTypesAsync();
+    }
+}
+
