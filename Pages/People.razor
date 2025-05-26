@@ -1,0 +1,28 @@
+@page "/people"
+@inject PersonService PersonService
+
+<h3>People</h3>
+
+@if (people == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <ul>
+        @foreach (var person in people)
+        {
+            <li>@person.HoTen (@person.CCCD)</li>
+        }
+    </ul>
+}
+
+@code {
+    List<Models.Person> people;
+
+    protected override async Task OnInitializedAsync()
+    {
+        people = await PersonService.GetPeopleAsync();
+    }
+}
+
