@@ -1,0 +1,28 @@
+@page "/violations"
+@inject ViolationService ViolationService
+
+<h3>Violations</h3>
+
+@if (violations == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <ul>
+        @foreach (var violation in violations)
+        {
+            <li>@violation.MoTa (@violation.Id)</li>
+        }
+    </ul>
+}
+
+@code {
+    List<Models.Violation> violations;
+
+    protected override async Task OnInitializedAsync()
+    {
+        violations = await ViolationService.GetViolationsAsync();
+    }
+}
+
