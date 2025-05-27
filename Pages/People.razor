@@ -3,10 +3,17 @@
 
 <header>
     <h1>Quản Lý Người</h1>
+
+    <!-- Looks like shit, but works. -->
     <div class="header-right">
         <input type="text"
             placeholder="Tìm họ tên, CMND..."
-            id="searchInput" />
+            class="search-box"
+            id="searchInput"
+            @bind="searchTerm"
+            @onkeydown="HandleReturn"
+            @bind:event="oninput" />
+
         <a href="create-person.html" class="btn create-btn">
             + Thêm người
         </a>
@@ -51,8 +58,6 @@ else {
 }
 
 @code {
-    List<Models.Person>? people;
-
     protected override async Task OnInitializedAsync()
     {
         people = await PersonService.GetAsync();
@@ -68,5 +73,22 @@ else {
     {
         people = await PersonService.GetAsync();
     }
+
+    private async Task ReloadSearch()
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+            people = await PersonService.GetAsync();
+        else
+            people = await PersonService.SearchAsync(searchTerm);
+    }
+
+    private async Task HandleReturn(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await ReloadSearch();
+    }
+
+    private List<Models.Person>? people;
+    private string searchTerm = String.Empty;
 }
 
