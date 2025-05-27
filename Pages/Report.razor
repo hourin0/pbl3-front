@@ -45,11 +45,11 @@ else {
 }
 
 @code {
-    List<Models.ReportInfo>? reports;
-
     protected override async Task OnInitializedAsync()
     {
         reports = await ReportService.GetReportsAsync();
     }
+
+    private List<Models.ReportInfo>? reports;
 }
 

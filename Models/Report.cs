@@ -9,7 +9,7 @@ public class Report {
     required public string PersonId {get; set;}
     required public string PoliceId {get; set;}
     required public string VehicleId {get; set;}
-    required public DateOnly NgayLap {get; set;}
+    required public DateTime NgayLap {get; set;}
     required public string DiaDiem {get; set;}
     required public Status TrangThai {get; set;}
     public int TongPhat {get; set;}
