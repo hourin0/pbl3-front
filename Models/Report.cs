@@ -14,8 +14,9 @@ public class Report {
     required public Status TrangThai {get; set;}
     public int TongPhat {get; set;}
 
-    public Person? Person {get; set;}
-    public Vehicle? Vehicle {get; set;}
-    public Police? Police {get; set;}
+    // TODO: does this really need `required`?
+    required public Person Person {get; set;}
+    required public Vehicle Vehicle {get; set;}
+    required public Police Police {get; set;}
 }
 
