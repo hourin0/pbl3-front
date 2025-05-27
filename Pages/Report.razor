@@ -1,0 +1,55 @@
+@page "/reports"
+@inject ReportService ReportService
+
+<header>
+    <h1>Quản Lý Người</h1>
+    <div class="header-right">
+        <input type="text"
+            placeholder="Tìm họ tên, CMND..."
+            id="searchInput" />
+        <a href="create-person.html" class="btn create-btn">
+            + Thêm người
+        </a>
+    </div>
+</header>
+
+@if (reports == null) {
+    <p><em> Đang tải </em></p>
+}
+else {
+    <table>
+        <thead>
+            <tr>
+            <th>ID</th>
+            <th>CCCD</th>
+            <th>Tên</th>
+            <th>Mô tả</th>
+            <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var report in reports) {
+                <tr>
+                <td>@report.Report.Id</td>
+                <td>@report.Report.Person.CCCD</td>
+                <td>@report.Report.Person.HoTen</td>
+                <td>@report.Violation.MoTa</td>
+                <td>
+                    <a class="btn edit-btn">Sửa</a>
+                    <button class="btn delete-btn">Xóa</button>
+                </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<Models.ReportInfo> reports;
+
+    protected override async Task OnInitializedAsync()
+    {
+        reports = await ReportService.GetReportsAsync();
+    }
+}
+

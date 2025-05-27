@@ -11,6 +11,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<ViolationService>();
 builder.Services.AddScoped<TypeService>();
+builder.Services.AddScoped<ReportService>();
 
 builder.Services.AddScoped(sp => new HttpClient {
     BaseAddress = new Uri("http://localhost:5081")
