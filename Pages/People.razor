@@ -35,8 +35,14 @@ else {
                 <td>@person.DiaChi</td>
                 <td>@person.SDT</td>
                 <td>
-                    <a class="btn edit-btn">Sửa</a>
-                    <button class="btn delete-btn">Xóa</button>
+                    <button class="btn edit-btn"
+                        @onclick="@(() => UpdatePerson(person.CCCD))">
+                        Sửa
+                    </button>
+                    <button class="btn edit-btn"
+                        @onclick="@(() => DeletePerson(person.CCCD))">
+                        Xóa
+                    </button>
                 </td>
                 </tr>
             }
@@ -48,6 +54,17 @@ else {
     List<Models.Person> people;
 
     protected override async Task OnInitializedAsync()
+    {
+        people = await PersonService.GetPeopleAsync();
+    }
+
+    private async Task DeletePerson(string id)
+    {
+        await PersonService.DeleteAsync(id);
+        people = await PersonService.GetPeopleAsync();
+    }
+
+    private async Task UpdatePerson(string id)
     {
         people = await PersonService.GetPeopleAsync();
     }

@@ -10,6 +10,9 @@ public class PersonService {
     public async Task<List<Models.Person>?> GetPeopleAsync()
         => await _http.GetFromJsonAsync<List<Models.Person>>("api/person");
 
+    public async Task DeleteAsync(string id)
+        => await _http.DeleteAsync($"api/person/{id}");
+
     private readonly HttpClient _http;
 }
 
