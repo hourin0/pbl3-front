@@ -1,0 +1,58 @@
+@page "/brands"
+@inject BrandService BrandService
+
+<header>
+    <h1>Quản Lý Hãng Xe</h1>
+    <a href="" class="btn create-btn">Thêm Hãng Xe Mới</a>
+</header>
+
+@if (brands == null) {
+    <p><em> Đang tải </em></p>
+}
+else {
+    <table>
+        <thead>
+            <tr>
+            <th>Hãng xe</th>
+            <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var brand in brands) {
+                <tr>
+                <td>@brand.Ten</td>
+                <td>
+                    <button class="btn edit-btn"
+                        @onclick="@(() => UpdateBrand(brand.Id))">
+                        Sửa
+                    </button>
+                    <button class="btn delete-btn"
+                        @onclick="@(() => DeleteBrand(brand.Id))">
+                        Xóa
+                    </button>
+                </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<Models.Brand>? brands;
+
+    protected override async Task OnInitializedAsync()
+    {
+        brands = await BrandService.GetAsync();
+    }
+
+    private async Task DeleteBrand(int id)
+    {
+        await BrandService.DeleteAsync(id);
+        brands = await BrandService.GetAsync();
+    }
+
+    private async Task UpdateBrand(int id)
+    {
+    }
+}
+
