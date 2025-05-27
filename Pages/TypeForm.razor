@@ -1,0 +1,103 @@
+@page "/type/create"
+@page "/type/edit/{Id:int}"
+@inject pbl3_front.Services.TypeService TypeService
+@inject NavigationManager Navigation
+@inject pbl3_front.Services.ToastService ToastService
+@using pbl3_front.Components
+
+<header>
+    <h1>@pageTitle</h1>
+    <a href="/types" class="btn">Quay Lại</a>
+</header>
+
+<LoadingSpinner IsLoading="@isLoading" Message="@loadingMessage" />
+
+<div class="container">
+    <form @onsubmit="HandleValidSubmit" class="violation-form">
+        <div class="form-group">
+            <label for="ten">Tên loại xe:</label>
+            <input type="text" id="ten" @bind="type.Ten" class="form-control" required />
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn submit-btn" disabled="@isLoading">Lưu</button>
+            <button type="button" class="btn cancel-btn" @onclick="Cancel" disabled="@isLoading">Hủy</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private Models.Type type = new Models.Type { Ten = "" };
+    private string pageTitle = "Thêm Loại Xe Mới";
+    private bool isLoading = false;
+    private string loadingMessage = "Đang tải...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id.HasValue)
+        {
+            isLoading = true;
+            loadingMessage = "Đang tải dữ liệu loại xe...";
+            pageTitle = "Sửa Loại Xe";
+            
+            try 
+            {
+                var existingType = await TypeService.GetByIdAsync(Id.Value);
+                if (existingType != null)
+                    type = existingType;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading type: {ex.Message}");
+            }
+            finally
+            {
+                isLoading = false;
+            }
+        }
+    }    private async Task HandleValidSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(type.Ten))
+        {
+            ToastService.ShowError("Lỗi", "Tên loại xe không được để trống.");
+            return;
+        }
+        
+        isLoading = true;
+        loadingMessage = Id.HasValue 
+            ? "Đang cập nhật loại xe..." 
+            : "Đang thêm loại xe mới...";
+        
+        try
+        {
+            if (Id.HasValue)
+            {
+                await TypeService.UpdateAsync(type);
+                ToastService.ShowSuccess("Thành công", "Đã cập nhật loại xe.");
+            }
+            else
+            {
+                await TypeService.CreateAsync(type);
+                ToastService.ShowSuccess("Thành công", "Đã thêm loại xe mới.");
+            }
+
+            Navigation.NavigateTo("/types");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving type: {ex.Message}");
+            ToastService.ShowError("Lỗi", Id.HasValue 
+                ? "Không thể cập nhật loại xe." 
+                : "Không thể thêm loại xe mới.");
+            isLoading = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/types");
+    }
+}

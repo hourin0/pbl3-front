@@ -1,55 +1,193 @@
-@page "/reports"
+@page "/report"
 @inject ReportService ReportService
+@inject NavigationManager Navigation
+@inject pbl3_front.Services.ToastService ToastService
+@using pbl3_front.Components
 
 <header>
-    <h1>Quản Lý Người</h1>
+    <h1>Quản Lý Biên Bản Vi Phạm</h1>
     <div class="header-right">
         <input type="text"
-            placeholder="Tìm họ tên, CMND..."
-            id="searchInput" />
-        <a href="create-person.html" class="btn create-btn">
-            + Thêm người
+            placeholder="Tìm kiếm theo ID, địa điểm, tên người vi phạm..."
+            @bind="searchTerm"
+            @bind:event="oninput"
+            @onkeyup="HandleSearch"
+            class="search-input" />
+        <a href="/report/create" class="btn create-btn">
+            + Thêm Biên Bản
         </a>
     </div>
 </header>
 
-@if (reports == null) {
-    <p><em> Đang tải </em></p>
+<LoadingSpinner IsLoading="@isLoading" Message="@loadingMessage" />
+
+@if (reports == null && !isLoading) {
+    <p><em>Không tìm thấy dữ liệu</em></p>
 }
 else {
     <table>
         <thead>
             <tr>
-            <th>ID</th>
-            <th>CCCD</th>
-            <th>Tên</th>
-            <th>Mô tả</th>
-            <th>Hành động</th>
+                <th>ID</th>
+                <th>Người Vi Phạm</th>
+                <th>Phương Tiện</th>
+                <th>Địa Điểm</th>
+                <th>Ngày Lập</th>
+                <th>Trạng Thái</th>
+                <th>Tổng Tiền Phạt</th>
+                <th>Hành động</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var report in reports) {
-                <tr>
-                <td>@report.Report.Id</td>
-                <td>@report.Report.Person.CCCD</td>
-                <td>@report.Report.Person.HoTen</td>
-                <td>@report.Violation.MoTa</td>
-                <td>
-                    <a class="btn edit-btn">Sửa</a>
-                    <button class="btn delete-btn">Xóa</button>
-                </td>
+            @foreach (var report in reports!) {
+                <tr>                    <td>@report.Id</td>
+                    <td>@report.Person.HoTen</td>
+                    <td>@report.Vehicle.Id</td>
+                    <td>@report.DiaDiem</td>
+                    <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (report.TrangThai == Models.Report.Status.Open)
+                        {
+                            <span class="status-open">Chưa nộp phạt</span>
+                        }
+                        else
+                        {
+                            <span class="status-closed">Đã nộp phạt</span>
+                        }
+                    </td>
+                    <td>@report.TongPhat.ToString("N0") VND</td>
+                    <td>
+                        <a href="/report/edit/@report.Id" class="btn edit-btn">
+                            Sửa
+                        </a>
+                        <button class="btn view-btn" @onclick="() => ViewReportDetails(report.Id)">
+                            Chi tiết
+                        </button>
+                        <button class="btn delete-btn" @onclick="() => DeleteReport(report.Id)">
+                            Xóa
+                        </button>
+                    </td>
                 </tr>
             }
         </tbody>
     </table>
 }
 
+@if (showDeleteConfirmation)
+{
+    <ConfirmDialog 
+        Title="Xác nhận xóa"
+        Message="Bạn có chắc chắn muốn xóa biên bản này không?"
+        ConfirmText="Xóa"
+        CancelText="Hủy"
+        OnConfirm="ConfirmDelete"
+        OnCancel="CancelDelete" />
+}
+
 @code {
-    List<Models.ReportInfo>? reports;
+    private List<Models.Report>? reports;
+    private bool showDeleteConfirmation = false;
+    private int deleteReportId = 0;
+    private bool isLoading = false;
+    private string loadingMessage = "Đang tải danh sách biên bản...";
+    private string searchTerm = string.Empty;
+    private System.Threading.Timer? searchTimer;
 
     protected override async Task OnInitializedAsync()
     {
-        reports = await ReportService.GetReportsAsync();
+        await LoadReports();
+    }
+
+    private async Task LoadReports()
+    {
+        isLoading = true;
+        try
+        {
+            reports = await ReportService.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading reports: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể tải danh sách biên bản.");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void DeleteReport(int id)
+    {
+        deleteReportId = id;
+        showDeleteConfirmation = true;
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteConfirmation = false;
+        deleteReportId = 0;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        isLoading = true;
+        loadingMessage = "Đang xóa biên bản...";
+        
+        try
+        {
+            await ReportService.DeleteAsync(deleteReportId);
+            showDeleteConfirmation = false;
+            await LoadReports();
+            ToastService.ShowSuccess("Thành công", "Đã xóa biên bản thành công.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting report: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể xóa biên bản.");
+        }
+        finally 
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ViewReportDetails(int id)
+    {
+        Navigation.NavigateTo($"/report/details/{id}");
+    }
+
+    private void HandleSearch(KeyboardEventArgs e)
+    {
+        // Debounce the search to prevent too many API calls
+        searchTimer?.Dispose();
+        searchTimer = new System.Threading.Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                if (string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    await LoadReports();
+                }
+                else
+                {
+                    isLoading = true;
+                    try
+                    {
+                        reports = await ReportService.SearchAsync(searchTerm);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error searching reports: {ex.Message}");
+                        ToastService.ShowError("Lỗi", "Không thể tìm kiếm biên bản.");
+                    }
+                    finally
+                    {
+                        isLoading = false;
+                        StateHasChanged();
+                    }
+                }
+            });
+        }, null, 300, System.Threading.Timeout.Infinite);
     }
 }
 

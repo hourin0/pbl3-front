@@ -1,0 +1,218 @@
+@page "/report/details/{Id:int}"
+@inject pbl3_front.Services.ReportService ReportService
+@inject pbl3_front.Services.ReportInfoService ReportInfoService
+@inject NavigationManager Navigation
+@inject pbl3_front.Services.ToastService ToastService
+@using pbl3_front.Components
+
+<header>
+    <h1>Chi Tiết Biên Bản Vi Phạm</h1>
+    <a href="/reports" class="btn">Quay Lại</a>
+</header>
+
+<LoadingSpinner IsLoading="@isLoading" Message="@loadingMessage" />
+
+@if (report != null)
+{
+    <div class="report-details-container">
+        <div class="report-header">
+            <h2>Biên Bản Số: @report.Id</h2>
+            <div class="report-status @(report.TrangThai == Models.Report.Status.Open ? "status-open" : "status-closed")">
+                @(report.TrangThai == Models.Report.Status.Open ? "Chưa nộp phạt" : "Đã nộp phạt")
+            </div>
+        </div>
+
+        <div class="report-info-section">
+            <div class="report-info-card">
+                <h3>Thông Tin Chung</h3>
+                <div class="info-row">
+                    <span class="info-label">Ngày lập:</span>
+                    <span class="info-value">@report.NgayLap.ToString("dd/MM/yyyy")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Địa điểm:</span>
+                    <span class="info-value">@report.DiaDiem</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Tổng tiền phạt:</span>
+                    <span class="info-value">@report.TongPhat.ToString("N0") VND</span>
+                </div>
+            </div>
+
+            <div class="report-info-card">
+                <h3>Người Vi Phạm</h3>
+                <div class="info-row">
+                    <span class="info-label">CCCD:</span>
+                    <span class="info-value">@report.Person.CCCD</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Họ tên:</span>
+                    <span class="info-value">@report.Person.HoTen</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Địa chỉ:</span>
+                    <span class="info-value">@report.Person.DiaChi</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">SĐT:</span>
+                    <span class="info-value">@report.Person.SDT</span>
+                </div>
+            </div>
+
+            <div class="report-info-card">
+                <h3>Phương Tiện</h3>                <div class="info-row">
+                    <span class="info-label">Mã xe:</span>
+                    <span class="info-value">@report.Vehicle.Id</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Loại xe:</span>
+                    <span class="info-value">@report.Vehicle.Type?.Ten</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Hãng xe:</span>
+                    <span class="info-value">@report.Vehicle.Brand?.Ten</span>
+                </div>
+            </div>
+
+            <div class="report-info-card">
+                <h3>Cán Bộ Lập Biên Bản</h3>                <div class="info-row">
+                    <span class="info-label">Mã cán bộ:</span>
+                    <span class="info-value">@report.Police.Id</span>
+                </div>                <div class="info-row">
+                    <span class="info-label">Họ tên:</span>
+                    <span class="info-value">@(report.Police.Person?.HoTen ?? "Không có thông tin")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Cấp bậc:</span>
+                    <span class="info-value">@report.Police.CapBac</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Đơn vị:</span>
+                    <span class="info-value">@report.Police.DonVi</span>
+                </div>
+            </div>
+        </div>
+
+        @if (reportViolations != null && reportViolations.Any())
+        {
+            <div class="violations-section">
+                <h3>Các Vi Phạm</h3>
+                <table class="violations-table">
+                    <thead>
+                        <tr>
+                            <th>Mã Vi Phạm</th>
+                            <th>Mô Tả</th>
+                            <th>Mức Phạt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reportViolation in reportViolations)
+                        {
+                            <tr>
+                                <td>@reportViolation.Violation.Id</td>
+                                <td>@reportViolation.Violation.MoTa</td>
+                                <td>@reportViolation.Violation.MucPhat.ToString("N0") VND</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="text-right"><strong>Tổng tiền phạt:</strong></td>
+                            <td><strong>@report.TongPhat.ToString("N0") VND</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="no-violations">
+                <p>Không có vi phạm nào được ghi nhận.</p>
+            </div>
+        }
+
+        <div class="actions-container">
+            <a href="/report/edit/@report.Id" class="btn edit-btn">
+                Chỉnh Sửa Biên Bản
+            </a>
+            <button class="btn @(report.TrangThai == Models.Report.Status.Open ? "close-btn" : "reopen-btn")" @onclick="ToggleReportStatus">
+                @(report.TrangThai == Models.Report.Status.Open ? "Đánh dấu đã nộp phạt" : "Đánh dấu chưa nộp phạt")
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Models.Report? report;
+    private List<Models.ReportInfo>? reportViolations;
+    private bool isLoading = false;
+    private string loadingMessage = "Đang tải thông tin biên bản...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadReportData();
+    }
+
+    private async Task LoadReportData()
+    {
+        isLoading = true;
+        try
+        {
+            report = await ReportService.GetByIdAsync(Id);
+            if (report != null)
+            {
+                reportViolations = await ReportInfoService.GetByReportIdAsync(Id);
+            }
+            else
+            {
+                ToastService.ShowError("Lỗi", "Không tìm thấy biên bản.");
+                Navigation.NavigateTo("/reports");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading report data: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể tải thông tin biên bản.");
+            Navigation.NavigateTo("/reports");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task ToggleReportStatus()
+    {
+        if (report == null) return;
+
+        isLoading = true;
+        loadingMessage = "Đang cập nhật trạng thái...";
+
+        try
+        {
+            report.TrangThai = report.TrangThai == Models.Report.Status.Open 
+                ? Models.Report.Status.Closed 
+                : Models.Report.Status.Open;
+                
+            await ReportService.UpdateAsync(report);
+            
+            string statusMessage = report.TrangThai == Models.Report.Status.Closed 
+                ? "Đã đánh dấu biên bản là 'đã nộp phạt'" 
+                : "Đã đánh dấu biên bản là 'chưa nộp phạt'";
+                
+            ToastService.ShowSuccess("Thành công", statusMessage);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error updating report status: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể cập nhật trạng thái biên bản.");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

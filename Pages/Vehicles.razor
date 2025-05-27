@@ -1,0 +1,142 @@
+@page "/vehicles"
+@using pbl3_front.Models
+@using VehicleModel = pbl3_front.Models.Vehicle
+@using VehicleType = pbl3_front.Models.Type
+@inject pbl3_front.Services.VehicleService VehicleService
+@inject pbl3_front.Services.TypeService TypeService
+@inject pbl3_front.Services.BrandService BrandService
+@inject pbl3_front.Services.ToastService ToastService
+@using pbl3_front.Components
+
+<header>
+    <h1>Quản Lý Phương Tiện</h1>
+    <a href="/vehicle/create" class="btn create-btn">Thêm Phương Tiện Mới</a>
+</header>
+
+<LoadingSpinner IsLoading="@isLoading" Message="@loadingMessage" />
+
+@if (vehicles != null && vehicles.Any())
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Biển Số</th>
+                <th>Loại Xe</th>
+                <th>Hãng Xe</th>
+                <th>Chủ Sở Hữu</th>
+                <th class="actions-column">Hành Động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var vehicle in vehicles)
+            {
+                <tr>
+                    <td>@vehicle.Id</td>
+                    <td>@(GetTypeName(vehicle.TypeId))</td>
+                    <td>@(GetBrandName(vehicle.BrandId))</td>
+                    <td>@(vehicle.Owner?.HoTen ?? "N/A")</td>
+                    <td>
+                        <a href="/vehicle/edit/@vehicle.Id" class="btn edit-btn">Sửa</a>
+                        <button class="btn delete-btn" @onclick="() => DeleteVehicle(vehicle.Id)">Xóa</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (!isLoading)
+{
+    <p>Không có phương tiện nào.</p>
+}
+
+@if (showDeleteConfirmation)
+{
+    <ConfirmDialog 
+        Title="Xác nhận xóa"
+        Message="Bạn có chắc chắn muốn xóa phương tiện này không?"
+        ConfirmText="Xóa"
+        CancelText="Hủy"
+        OnConfirm="ConfirmDelete"
+        OnCancel="CancelDelete" />
+}
+
+@code {
+    private List<VehicleModel>? vehicles;
+    private List<VehicleType>? types;
+    private List<Brand>? brands;
+    private bool isLoading = false;
+    private string loadingMessage = "Đang tải danh sách phương tiện...";
+    private bool showDeleteConfirmation = false;
+    private string deleteVehicleId = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        isLoading = true;
+        try
+        {
+            vehicles = await VehicleService.GetAsync();
+            types = await TypeService.GetAsync();
+            brands = await BrandService.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể tải dữ liệu.");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetTypeName(int typeId)
+    {
+        return types?.FirstOrDefault(t => t.Id == typeId)?.Ten ?? "N/A";
+    }
+
+    private string GetBrandName(int brandId)
+    {
+        return brands?.FirstOrDefault(b => b.Id == brandId)?.Ten ?? "N/A";
+    }
+
+    private void DeleteVehicle(string vehicleId)
+    {
+        deleteVehicleId = vehicleId;
+        showDeleteConfirmation = true;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        isLoading = true;
+        loadingMessage = "Đang xóa phương tiện...";
+        
+        try
+        {
+            await VehicleService.DeleteAsync(deleteVehicleId);
+            showDeleteConfirmation = false;
+            await LoadData();
+            ToastService.ShowSuccess("Thành công", "Đã xóa phương tiện.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting vehicle: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể xóa phương tiện.");
+        }
+        finally
+        {
+            isLoading = false;
+            loadingMessage = "Đang tải danh sách phương tiện...";
+        }
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteConfirmation = false;
+        deleteVehicleId = "";
+    }
+}

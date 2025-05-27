@@ -1,0 +1,380 @@
+@page "/report/create"
+@page "/report/edit/{Id:int}"
+@inject pbl3_front.Services.ReportService ReportService
+@inject pbl3_front.Services.ReportInfoService ReportInfoService
+@inject pbl3_front.Services.PersonService PersonService
+@inject pbl3_front.Services.VehicleService VehicleService
+@inject pbl3_front.Services.PoliceService PoliceService
+@inject pbl3_front.Services.ViolationService ViolationService
+@inject NavigationManager Navigation
+@inject pbl3_front.Services.ToastService ToastService
+@using pbl3_front.Components
+
+<header>
+    <h1>@pageTitle</h1>
+    <a href="/reports" class="btn">Quay Lại</a>
+</header>
+
+<LoadingSpinner IsLoading="@isLoading" Message="@loadingMessage" />
+
+<div class="container">
+    <form @onsubmit="HandleValidSubmit" class="report-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="person">Người Vi Phạm:</label>
+                <select id="person" @bind="report.PersonId" class="form-control" required>
+                    <option value="">-- Chọn người vi phạm --</option>
+                    @if (people != null)
+                    {
+                        @foreach (var person in people)
+                        {
+                            <option value="@person.CCCD">@person.HoTen (@person.CCCD)</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="vehicle">Phương Tiện:</label>
+                <select id="vehicle" @bind="report.VehicleId" class="form-control" required>
+                    <option value="">-- Chọn phương tiện --</option>
+                    @if (vehicles != null)
+                    {                        @foreach (var vehicle in vehicles)
+                        {
+                            <option value="@vehicle.Id">@vehicle.Id (@vehicle.Brand?.Ten)</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="police">Cán Bộ Lập Biên Bản:</label>
+                <select id="police" @bind="report.PoliceId" class="form-control" required>
+                    <option value="">-- Chọn cán bộ --</option>
+                    @if (policeOfficers != null)
+                    {                        @foreach (var police in policeOfficers)
+                        {
+                            <option value="@police.Id">@(police.Person?.HoTen ?? "Không có thông tin") (@police.Id)</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="ngaylap">Ngày Lập:</label>
+                <input type="date" id="ngaylap" @bind="reportDate" class="form-control" required />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="diadiem">Địa Điểm:</label>
+            <input type="text" id="diadiem" @bind="report.DiaDiem" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+            <label for="trangthai">Trạng Thái:</label>
+            <select id="trangthai" @bind="reportStatus" class="form-control" required>
+                <option value="0">Chưa nộp phạt</option>
+                <option value="1">Đã nộp phạt</option>
+            </select>
+        </div>
+
+        @if (Id.HasValue && reportViolations != null && reportViolations.Any())
+        {
+            <div class="violations-section">
+                <h3>Các Vi Phạm</h3>
+                <table class="violations-table">
+                    <thead>
+                        <tr>
+                            <th>Mã Vi Phạm</th>
+                            <th>Mô Tả</th>
+                            <th>Mức Phạt</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reportViolation in reportViolations)
+                        {
+                            <tr>
+                                <td>@reportViolation.Violation.Id</td>
+                                <td>@reportViolation.Violation.MoTa</td>
+                                <td>@reportViolation.Violation.MucPhat.ToString("N0") VND</td>
+                                <td>
+                                    <button type="button" class="btn delete-btn btn-sm" 
+                                        @onclick="() => RemoveViolation(reportViolation.ViolationId)">
+                                        Xóa
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="text-right"><strong>Tổng tiền phạt:</strong></td>
+                            <td><strong>@report.TongPhat.ToString("N0") VND</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+
+        @if (Id.HasValue)
+        {
+            <div class="add-violation-section">
+                <h3>Thêm Vi Phạm</h3>
+                <div class="form-row">
+                    <div class="form-group flex-grow">
+                        <select @bind="selectedViolationId" class="form-control">
+                            <option value="0">-- Chọn vi phạm --</option>
+                            @if (violations != null)
+                            {
+                                @foreach (var violation in violations)
+                                {
+                                    <option value="@violation.Id">@violation.MoTa (@violation.MucPhat.ToString("N0") VND)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <button type="button" class="btn add-btn" @onclick="AddViolation" disabled="@(selectedViolationId == 0)">
+                        Thêm Vi Phạm
+                    </button>
+                </div>
+            </div>
+        }
+
+        <div class="form-actions">
+            <button type="submit" class="btn submit-btn" disabled="@isLoading">Lưu</button>
+            <button type="button" class="btn cancel-btn" @onclick="Cancel" disabled="@isLoading">Hủy</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }    private Models.Report report = new Models.Report 
+    {
+        Id = 0,
+        PersonId = "",
+        PoliceId = "",
+        VehicleId = "",
+        DiaDiem = "",
+        TrangThai = Models.Report.Status.Open,
+        NgayLap = DateOnly.FromDateTime(DateTime.Today),
+        Person = new Models.Person { CCCD = "", HoTen = "", DiaChi = "", SDT = "" },
+        Police = new Models.Police { Id = "", CapBac = "", SoThe = "", DonVi = "", Pass = "" },
+        Vehicle = new Models.Vehicle { Id = "", BrandId = 0, TypeId = 0, OwnerId = 0 }
+    };
+    private string pageTitle = "Lập Biên Bản Vi Phạm Mới";
+    private bool isLoading = false;
+    private string loadingMessage = "Đang tải...";
+    
+    private List<Models.Person>? people;
+    private List<Models.Vehicle>? vehicles;
+    private List<Models.Police>? policeOfficers;
+    private List<Models.Violation>? violations;
+    private List<Models.ReportInfo>? reportViolations;
+    
+    private DateTime reportDate = DateTime.Today;
+    private int reportStatus = 0;
+    private int selectedViolationId = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        loadingMessage = "Đang tải dữ liệu...";
+        
+        try
+        {
+            // Load reference data
+            await LoadReferenceData();
+            
+            if (Id.HasValue)
+            {
+                pageTitle = "Chỉnh Sửa Biên Bản Vi Phạm";
+                
+                // Load report data
+                var existingReport = await ReportService.GetByIdAsync(Id.Value);
+                if (existingReport != null)
+                {
+                    report = existingReport;
+                    reportDate = new DateTime(report.NgayLap.Year, report.NgayLap.Month, report.NgayLap.Day);
+                    reportStatus = (int)report.TrangThai;
+                    
+                    // Load violations for this report
+                    reportViolations = await ReportInfoService.GetByReportIdAsync(Id.Value);
+                }
+            }
+            else
+            {
+                // Initialize new report with default values
+                report.NgayLap = DateOnly.FromDateTime(DateTime.Today);
+                report.TrangThai = Models.Report.Status.Open;
+                report.TongPhat = 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể tải dữ liệu.");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+    
+    private async Task LoadReferenceData()
+    {
+        try
+        {
+            // Load all reference data in parallel for better performance
+            var peopleTask = PersonService.GetAsync();
+            var vehiclesTask = VehicleService.GetAsync();
+            var policeTask = PoliceService.GetAsync();
+            var violationsTask = ViolationService.GetAsync();
+            
+            await Task.WhenAll(peopleTask, vehiclesTask, policeTask, violationsTask);
+            
+            people = await peopleTask;
+            vehicles = await vehiclesTask;
+            policeOfficers = await policeTask;
+            violations = await violationsTask;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading reference data: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể tải dữ liệu tham chiếu.");
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(report.PersonId) || 
+            string.IsNullOrWhiteSpace(report.VehicleId) || 
+            string.IsNullOrWhiteSpace(report.PoliceId) || 
+            string.IsNullOrWhiteSpace(report.DiaDiem))
+        {
+            ToastService.ShowError("Lỗi", "Vui lòng điền đầy đủ thông tin.");
+            return;
+        }
+        
+        isLoading = true;
+        loadingMessage = Id.HasValue 
+            ? "Đang cập nhật biên bản..." 
+            : "Đang tạo biên bản mới...";
+        
+        try
+        {
+            // Update report properties from form
+            report.NgayLap = DateOnly.FromDateTime(reportDate);
+            report.TrangThai = (Models.Report.Status)reportStatus;
+            
+            if (Id.HasValue)
+            {
+                await ReportService.UpdateAsync(report);
+                ToastService.ShowSuccess("Thành công", "Đã cập nhật biên bản.");
+            }
+            else
+            {
+                var createdReport = await ReportService.CreateAsync(report);
+                Id = createdReport.Id; // Set Id for potential violation additions
+                ToastService.ShowSuccess("Thành công", "Đã tạo biên bản mới.");
+            }
+
+            Navigation.NavigateTo("/reports");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving report: {ex.Message}");
+            ToastService.ShowError("Lỗi", Id.HasValue 
+                ? "Không thể cập nhật biên bản." 
+                : "Không thể tạo biên bản mới.");
+            isLoading = false;
+        }
+    }    private async Task AddViolation()
+    {
+        if (!Id.HasValue || selectedViolationId <= 0 || violations == null)
+        {
+            return;
+        }
+        
+        isLoading = true;
+        loadingMessage = "Đang thêm vi phạm...";
+        
+        try
+        {
+            var selectedViolation = violations.FirstOrDefault(v => v.Id == selectedViolationId);
+            if (selectedViolation != null)
+            {
+                var reportInfo = new Models.ReportInfo
+                {
+                    ReportId = Id.Value,
+                    ViolationId = selectedViolationId,
+                    Report = report,
+                    Violation = selectedViolation
+                };
+                
+                await ReportInfoService.CreateAsync(reportInfo);
+                
+                // Refresh violations list
+                reportViolations = await ReportInfoService.GetByReportIdAsync(Id.Value);
+                
+                // Update total fine amount
+                report.TongPhat = reportViolations.Sum(rv => rv.Violation.MucPhat);
+                
+                // Reset selection
+                selectedViolationId = 0;
+                
+                ToastService.ShowSuccess("Thành công", "Đã thêm vi phạm vào biên bản.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error adding violation: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể thêm vi phạm.");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }    private async Task RemoveViolation(int violationId)
+    {
+        if (!Id.HasValue)
+        {
+            return;
+        }
+        
+        isLoading = true;
+        loadingMessage = "Đang xóa vi phạm...";
+        
+        try
+        {
+            await ReportInfoService.DeleteAsync(Id.Value, violationId);
+            
+            // Refresh violations list
+            reportViolations = await ReportInfoService.GetByReportIdAsync(Id.Value);
+            
+            // Update total fine amount
+            report.TongPhat = reportViolations.Sum(rv => rv.Violation.MucPhat);
+            
+            ToastService.ShowSuccess("Thành công", "Đã xóa vi phạm khỏi biên bản.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error removing violation: {ex.Message}");
+            ToastService.ShowError("Lỗi", "Không thể xóa vi phạm.");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/reports");
+    }
+}

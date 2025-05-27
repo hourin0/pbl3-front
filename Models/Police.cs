@@ -5,5 +5,7 @@ public class Police {
     required public string SoThe {get; set;}
     required public string DonVi {get; set;}
     required public string Pass {get; set;}
+    
+    public Person? Person {get; set;}
 }
 

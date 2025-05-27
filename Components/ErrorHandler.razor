@@ -1,0 +1,28 @@
+@inherits LayoutComponentBase
+
+<ErrorBoundary @ref="errorBoundary">
+    <ChildContent>
+        @Body
+    </ChildContent>
+    <ErrorContent Context="exception">
+        <div class="error-ui">
+            <div class="error-container">
+                <h1>Đã xảy ra lỗi</h1>
+                <p>Đã có lỗi xảy ra trong ứng dụng. Vui lòng thử làm mới trang hoặc quay lại sau.</p>
+                <div class="error-details">
+                    <p><strong>Thông tin lỗi:</strong> @exception.Message</p>
+                </div>
+                <button class="btn btn-primary" @onclick="ResetError">Thử lại</button>
+            </div>
+        </div>
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private ErrorBoundary? errorBoundary;
+
+    private void ResetError()
+    {
+        errorBoundary?.Recover();
+    }
+}

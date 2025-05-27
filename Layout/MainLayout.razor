@@ -1,7 +1,10 @@
 ﻿@inherits LayoutComponentBase
+@inject pbl3_front.Services.ToastService ToastService
+@using pbl3_front.Components
+
 <div class="page">
     <div class="sidebar">
-        <NavMenu />
+        <pbl3_front.Layout.NavMenu />
     </div>
 
     <main>
@@ -9,4 +12,28 @@
             @Body
         </article>
     </main>
+    
+    <Toast @ref="toastComponent" />
 </div>
+
+@code {
+    private Toast? toastComponent;
+    
+    protected override void OnInitialized()
+    {
+        ToastService.OnShow += ShowToast;
+    }
+
+    private void ShowToast(string title, string message, Toast.ToastType type)
+    {
+        toastComponent?.ShowToast(title, message, type);
+    }
+    
+    public void Dispose()
+    {
+        if (ToastService is not null) 
+        {
+            ToastService.OnShow -= ShowToast;
+        }
+    }
+}

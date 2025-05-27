@@ -1,0 +1,188 @@
+@page "/person/create"
+@page "/person/edit/{Id}"
+@inject pbl3_front.Services.PersonService PersonService
+@inject NavigationManager Navigation
+@inject pbl3_front.Services.ToastService ToastService
+
+<header>
+    <h1>@pageTitle</h1>
+    <a href="/people" class="btn">Quay Lại</a>
+</header>
+
+<LoadingSpinner IsLoading="@isLoading" Message="@loadingMessage" />
+
+<div class="container">
+    <form @onsubmit="HandleValidSubmit" class="person-form">
+        <div class="form-group">
+            <label for="cccd">CCCD:</label>
+            <input type="text" id="cccd" @bind="person.CCCD" @bind:event="oninput" @onblur="ValidateCCCD" class="form-control" required disabled="@isCCCDReadOnly" />
+            @if (!string.IsNullOrEmpty(cccdError))
+            {
+                <div class="validation-error">@cccdError</div>
+            }
+        </div>
+
+        <div class="form-group">
+            <label for="hoten">Họ Tên:</label>
+            <input type="text" id="hoten" @bind="person.HoTen" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+            <label for="diachi">Địa Chỉ:</label>
+            <input type="text" id="diachi" @bind="person.DiaChi" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+            <label for="sdt">Số Điện Thoại:</label>
+            <input type="tel" id="sdt" @bind="person.SDT" class="form-control" required  />
+            @if (!string.IsNullOrEmpty(sdtError))
+            {
+                <div class="validation-error">@sdtError</div>
+            }
+        </div>
+
+        <div class="form-group">
+            <label for="gender">Giới Tính:</label>
+            <select class="form-control" id="gender" @bind="person.GioiTinh">
+                <option value="">-- Chọn giới tính --</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn submit-btn" disabled="@(isLoading || !IsFormValid())">Lưu</button>
+            <button type="button" class="btn cancel-btn" @onclick="Cancel" disabled="@isLoading">Hủy</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+
+    private Models.Person person = new Models.Person { CCCD = "", HoTen = "", DiaChi = "", SDT = "" };
+    private string pageTitle = "Thêm Người Mới";
+    private bool isLoading = false;
+    private bool isCCCDReadOnly = false;
+    private string loadingMessage = "Đang tải...";
+    private string cccdError = string.Empty;
+    private string sdtError = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrEmpty(Id))
+        {
+            isLoading = true;
+            loadingMessage = "Đang tải dữ liệu người...";
+            pageTitle = "Sửa Thông Tin Người";
+            isCCCDReadOnly = true;
+            
+            try 
+            {
+                var existingPerson = await PersonService.GetByIdAsync(Id);
+                if (existingPerson != null)
+                    person = existingPerson;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading person: {ex.Message}");
+                ToastService.ShowError("Lỗi", "Không thể tải thông tin người.");
+                Navigation.NavigateTo("/people");
+            }
+            finally
+            {
+                isLoading = false;
+            }
+        }
+    }
+
+    private void ValidateCCCD()
+    {
+        if (string.IsNullOrWhiteSpace(person.CCCD))
+        {
+            cccdError = "CCCD không được để trống";
+            return;
+        }
+
+        // CCCD should be 12 digits
+        if (!System.Text.RegularExpressions.Regex.IsMatch(person.CCCD, @"^\d{12}$"))
+        {
+            cccdError = "CCCD phải có 12 chữ số";
+            return;
+        }
+
+        cccdError = string.Empty;
+    }
+
+    private void ValidateSDT()
+    {
+        if (string.IsNullOrWhiteSpace(person.SDT))
+        {
+            sdtError = "Số điện thoại không được để trống";
+            return;
+        }
+
+        // Simple phone number validation
+        if (!System.Text.RegularExpressions.Regex.IsMatch(person.SDT, @"^0\d{9}$"))
+        {
+            sdtError = "Số điện thoại không hợp lệ (phải bắt đầu bằng 0 và có 10 chữ số)";
+            return;
+        }
+
+        sdtError = string.Empty;
+    }
+
+    private bool IsFormValid()
+    {
+        return !string.IsNullOrWhiteSpace(person.CCCD) &&
+               !string.IsNullOrWhiteSpace(person.HoTen) &&
+               !string.IsNullOrWhiteSpace(person.DiaChi) &&
+               !string.IsNullOrWhiteSpace(person.SDT) &&
+               string.IsNullOrEmpty(cccdError) &&
+               string.IsNullOrEmpty(sdtError);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (!IsFormValid())
+        {
+            ToastService.ShowError("Lỗi", "Vui lòng nhập đầy đủ thông tin hợp lệ.");
+            return;
+        }
+        
+        isLoading = true;
+        loadingMessage = string.IsNullOrEmpty(Id)
+            ? "Đang thêm người mới..." 
+            : "Đang cập nhật thông tin người...";
+        
+        try
+        {
+            if (string.IsNullOrEmpty(Id))
+            {
+                await PersonService.CreateAsync(person);
+                ToastService.ShowSuccess("Thành công", "Đã thêm người mới.");
+            }
+            else
+            {
+                await PersonService.UpdateAsync(person);
+                ToastService.ShowSuccess("Thành công", "Đã cập nhật thông tin người.");
+            }
+
+            Navigation.NavigateTo("/people");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving person: {ex.Message}");
+            ToastService.ShowError("Lỗi", string.IsNullOrEmpty(Id)
+                ? "Không thể thêm người mới." 
+                : "Không thể cập nhật thông tin người.");
+            isLoading = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/people");
+    }
+}
