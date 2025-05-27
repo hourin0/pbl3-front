@@ -55,18 +55,18 @@ else {
 
     protected override async Task OnInitializedAsync()
     {
-        people = await PersonService.GetPeopleAsync();
+        people = await PersonService.GetAsync();
     }
 
     private async Task DeletePerson(string id)
     {
         await PersonService.DeleteAsync(id);
-        people = await PersonService.GetPeopleAsync();
+        people = await PersonService.GetAsync();
     }
 
     private async Task UpdatePerson(string id)
     {
-        people = await PersonService.GetPeopleAsync();
+        people = await PersonService.GetAsync();
     }
 }
 

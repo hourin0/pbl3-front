@@ -7,7 +7,7 @@ public class PersonService {
         _http = http;
     }
 
-    public async Task<List<Models.Person>?> GetPeopleAsync()
+    public async Task<List<Models.Person>?> GetAsync()
         => await _http.GetFromJsonAsync<List<Models.Person>>("api/person");
 
     public async Task DeleteAsync(string id)

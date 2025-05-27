@@ -22,10 +22,12 @@ else {
                 <tr>
                 <td>@type.Ten</td>
                 <td>
-                    <button class="btn edit-btn" @onclick="@(() => UpdateType(type.Id))">
+                    <button class="btn edit-btn"
+                        @onclick="@(() => UpdateType(type.Id))">
                         Sửa
                     </button>
-                    <button class="btn delete-btn" @onclick="@(() => DeleteType(type.Id))">
+                    <button class="btn delete-btn"
+                        @onclick="@(() => DeleteType(type.Id))">
                         Xóa
                     </button>
                 </td>
@@ -40,13 +42,13 @@ else {
 
     protected override async Task OnInitializedAsync()
     {
-        types = await TypeService.GetTypesAsync();
+        types = await TypeService.GetAsync();
     }
 
     private async Task DeleteType(int id)
     {
-        await TypeService.DeleteTypeAsync(id);
-        types = await TypeService.GetTypesAsync();
+        await TypeService.DeleteAsync(id);
+        types = await TypeService.GetAsync();
     }
 
     private async Task UpdateType(int id)
