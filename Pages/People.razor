@@ -1,20 +1,47 @@
 @page "/people"
 @inject PersonService PersonService
 
-<h3>People</h3>
+<header>
+    <h1>Quản Lý Người</h1>
+    <div class="header-right">
+        <input type="text"
+            placeholder="Tìm họ tên, CMND..."
+            id="searchInput" />
+        <a href="create-person.html" class="btn create-btn">
+            + Thêm người
+        </a>
+    </div>
+</header>
 
-@if (people == null)
-{
-    <p><em>Loading...</em></p>
+@if (people == null) {
+    <p><em> Đang tải </em></p>
 }
-else
-{
-    <ul>
-        @foreach (var person in people)
-        {
-            <li>@person.HoTen (@person.CCCD)</li>
-        }
-    </ul>
+else {
+    <table>
+        <thead>
+            <tr>
+            <th>CCCD</th>
+            <th>Tên</th>
+            <th>Địa chỉ</th>
+            <th>SĐT</th>
+            <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var person in people) {
+                <tr>
+                <td>@person.CCCD</td>
+                <td>@person.HoTen</td>
+                <td>@person.DiaChi</td>
+                <td>@person.SDT</td>
+                <td>
+                    <a class="btn edit-btn">Sửa</a>
+                    <button class="btn delete-btn">Xóa</button>
+                </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 }
 
 @code {
