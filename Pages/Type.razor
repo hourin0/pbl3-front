@@ -1,24 +1,40 @@
 @page "/types"
 @inject TypeService TypeService
 
-<h3>Types</h3>
+<div class="container">
+    <header>
+        <h1>Quản Lý Loại Xe</h1>
+        <a href="" class="btn create-btn">Thêm Loại Xe Mới</a>
+    </header>
 
-@if (types == null)
-{
-    <p><em>Loading...</em></p>
+@if (types == null) {
+    <h3> Đang tải </h3>
 }
-else
-{
-    <ul>
-        @foreach (var type in types)
-        {
-            <li>@type.Ten</li>
-        }
-    </ul>
+else {
+    <table>
+        <thead>
+            <tr>
+            <th>Loại xe</th>
+            <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var type in types) {
+                <tr>
+                <td>@type.Ten</td>
+                <td>
+                    <a class="btn edit-btn">Sửa</a>
+                    <button class="btn delete-btn">Xóa</button>
+                </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 }
+</div>
 
 @code {
-    List<Models.Type> types;
+    List<Models.Type>? types;
 
     protected override async Task OnInitializedAsync()
     {
