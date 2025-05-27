@@ -53,12 +53,17 @@ body {
 
 /* Main content */
 .main-content {
+    flex: 1;
     flex-grow: 1;
     padding: 30px 40px;
     background-color: white;
     box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
     min-height: 100vh;
     box-sizing: border-box;
+}
+
+.content {
+    padding-top: 1.1rem;
 }
 
 /* Header (trên main-content) */

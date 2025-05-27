@@ -1,14 +1,13 @@
 @page "/types"
 @inject TypeService TypeService
 
-<div class="container">
-    <header>
-        <h1>Quản Lý Loại Xe</h1>
-        <a href="" class="btn create-btn">Thêm Loại Xe Mới</a>
-    </header>
+<header>
+    <h1>Quản Lý Loại Xe</h1>
+    <a href="" class="btn create-btn">Thêm Loại Xe Mới</a>
+</header>
 
 @if (types == null) {
-    <h3> Đang tải </h3>
+    <p><em> Đang tải </em></p>
 }
 else {
     <table>
@@ -31,7 +30,6 @@ else {
         </tbody>
     </table>
 }
-</div>
 
 @code {
     List<Models.Type>? types;
