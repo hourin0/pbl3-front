@@ -1,0 +1,33 @@
+@page "/reports/create"
+@page "/reports/create/{Id:int}"
+
+<header>
+    <h1>Tạo Biên bản Vi phạm Mới</h1>
+    <a href="violations.html" class="btn">Quay lại danh sách</a>
+</header>
+
+<form action="/submit-violation" method="POST" class="violation-form">
+
+<div class="form-group">
+    <label for="plateNumber">CCCD Người vi phạm</label>
+    <input type="text" id="offenderId" name="offenderId" placeholder="" required>
+</div>
+
+<div class="form-group">
+    <label for="plateNumber">CCCD Cán bộ</label>
+    <input type="text" id="policeId" name="policeId" placeholder="" required>
+</div>
+
+<div class="form-group">
+    <label for="plateNumber">Biển số xe:</label>
+    <input type="text" id="plateNumber" name="plateNumber" placeholder="Ví dụ: 29A-123.45" required>
+</div>
+
+</form>
+
+@code {
+    [Parameter]
+    public int? Id {get; set;}
+    private Models.Report report;
+}
+
