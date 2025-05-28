@@ -523,3 +523,9 @@ code {
     cursor: pointer;
 }
 
+.form-actions { text-align: center; margin-top: 20px; }
+.form-actions button { margin: 0 10px; }
+.btn { display: inline-block; padding: 8px 16px; background: #0056b3; color: #fff; text-decoration: none; border-radius: 5px; cursor: pointer; }
+.btn:hover { background: #003f7d; }
+
+

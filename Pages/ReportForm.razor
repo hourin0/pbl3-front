@@ -1,7 +1,9 @@
 @page "/reports/create"
 @page "/reports/create/{Id:int}"
 
+@inject ReportService ReportService
 @inject ViolationService ViolationService
+@inject NavigationManager Nav
 
 <header>
     <h1>Tạo Biên bản Vi phạm Mới</h1>
@@ -12,18 +14,26 @@
 
 <div class="form-group">
     <label for="plateNumber">CCCD Người vi phạm</label>
-    <input type="text" id="offenderId" name="offenderId" placeholder="" required>
+    <input type="text"
+        id="offenderId"
+        required
+        @bind="report.PersonId"/>
 </div>
 
 <div class="form-group">
     <label for="plateNumber">CCCD Cán bộ</label>
-    <input type="text" id="policeId" name="policeId" placeholder="" required>
+    <input type="text"
+        id="policeId"
+        required
+        @bind="report.PoliceId"/>
 </div>
 
 <!-- Lỗi vi phạm với listbox và tìm kiếm -->
 <div class="form-group">
     <label for="searchViolation">Tìm lỗi vi phạm:</label>
-    <input type="text" id="searchViolation" placeholder="Nhập để lọc...">
+    <input type="text"
+        id="searchViolation"
+        placeholder="Nhập để lọc...">
 </div>
 
 <div class="listbox-wrapper">
@@ -46,27 +56,39 @@
 
 <div class="form-group">
     <label for="plateNumber">Biển số xe:</label>
-    <input type="text" id="plateNumber" name="plateNumber" placeholder="Ví dụ: 29A-123.45" required>
+    <input type="text"
+        id="plateNumber"
+        placeholder="Ví dụ: 29A-123.45"
+        required
+        @bind="report.VehicleId"/>
 </div>
 
 <!-- Ngày lập biên bản -->
 <div class="form-group">
     <label for="violationDate">Ngày lập:</label>
-    <input type="date" id="violationDate" name="violationDate" required>
+    <input type="date"
+        id="violationDate"
+        required
+        @bind="report.NgayLap"/>
 </div>
 
 <!-- Địa điểm vi phạm -->
 <div class="form-group">
     <label for="location">Địa điểm:</label>
-    <input type="text" id="location" name="location" placeholder="Nhập địa điểm vi phạm" required>
+    <input type="text"
+        id="location"
+        placeholder="Nhập địa điểm vi phạm"
+        required
+        @bind="report.DiaDiem"/>
 </div>
 
-<div class="form-actions">
-    <button type="submit" class="btn">Lưu Biên bản</button>
-    <button type="button" class="btn">
-        Hủy
-    </button>
-</div>
+<EditForm Model="@report" OnValidSubmit="HandleSubmit" class="violation-form">
+    <DataAnnotationsValidator />
+    <div class="form-actions">
+        <button type="submit" class="btn">Lưu Biên bản</button>
+        <button type="button" class="btn">Hủy</button>
+    </div>
+</EditForm>
 
 </form>
 
@@ -81,6 +103,15 @@
         violations = await ViolationService.GetAsync();
 
         isLoading = false;
+    }
+
+    protected async Task HandleSubmit()
+    {
+        var success = await ReportService.CreateAsync(report, selected);
+        if (success)
+            Nav.NavigateTo("/reports");
+        else
+            Console.WriteLine("Failed to create report");
     }
 
     protected void SelectViolation(Models.Violation vi)
