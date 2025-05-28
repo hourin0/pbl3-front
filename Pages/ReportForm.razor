@@ -28,11 +28,15 @@
 
 <div class="listbox-wrapper">
     <div class="listbox" id="violationList">
-        <!-- Các lỗi sẽ được đổ vào đây -->
+        @foreach (var item in violations) {
+            <div data-code="@item.Id"> @item.MoTa (@item.Id) </div>
+        }
     </div>
     <div class="selected" id="selectedList">
         <p><strong>Các lỗi đã chọn:</strong></p>
-        <!-- Các lỗi đã chọn sẽ hiển thị ở đây -->
+        @foreach (var item in selected) {
+            <div data-code="@item.Id"> @item.MoTa (@item.Id) </div>
+        }
     </div>
 </div>
 
