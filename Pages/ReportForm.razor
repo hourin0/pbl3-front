@@ -18,9 +18,44 @@
     <input type="text" id="policeId" name="policeId" placeholder="" required>
 </div>
 
+<!-- Lỗi vi phạm với listbox và tìm kiếm -->
+<div class="form-group">
+    <label for="searchViolation">Tìm lỗi vi phạm:</label>
+    <input type="text" id="searchViolation" placeholder="Nhập để lọc...">
+</div>
+
+<div class="listbox-wrapper">
+    <div class="listbox" id="violationList">
+        <!-- Các lỗi sẽ được đổ vào đây -->
+    </div>
+    <div class="selected" id="selectedList">
+        <p><strong>Các lỗi đã chọn:</strong></p>
+        <!-- Các lỗi đã chọn sẽ hiển thị ở đây -->
+    </div>
+</div>
+
 <div class="form-group">
     <label for="plateNumber">Biển số xe:</label>
     <input type="text" id="plateNumber" name="plateNumber" placeholder="Ví dụ: 29A-123.45" required>
+</div>
+
+<!-- Ngày lập biên bản -->
+<div class="form-group">
+    <label for="violationDate">Ngày lập:</label>
+    <input type="date" id="violationDate" name="violationDate" required>
+</div>
+
+<!-- Địa điểm vi phạm -->
+<div class="form-group">
+    <label for="location">Địa điểm:</label>
+    <input type="text" id="location" name="location" placeholder="Nhập địa điểm vi phạm" required>
+</div>
+
+<div class="form-actions">
+    <button type="submit" class="btn">Lưu Biên bản</button>
+    <button type="button" class="btn">
+        Hủy
+    </button>
 </div>
 
 </form>
