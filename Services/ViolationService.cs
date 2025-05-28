@@ -7,7 +7,7 @@ public class ViolationService {
         _http = http;
     }
 
-    public async Task<List<Models.Violation>?> GetViolationsAsync()
+    public async Task<List<Models.Violation>?> GetAsync()
         => await _http.GetFromJsonAsync<List<Models.Violation>>
             ("api/violation");
 

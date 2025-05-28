@@ -22,7 +22,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        violations = await ViolationService.GetViolationsAsync();
+        violations = await ViolationService.GetAsync();
     }
 }
 

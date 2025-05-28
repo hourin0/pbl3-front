@@ -1,6 +1,8 @@
 @page "/reports/create"
 @page "/reports/create/{Id:int}"
 
+@inject ViolationService ViolationService
+
 <header>
     <h1>Tạo Biên bản Vi phạm Mới</h1>
     <a href="violations.html" class="btn">Quay lại danh sách</a>
@@ -63,6 +65,28 @@
 @code {
     [Parameter]
     public int? Id {get; set;}
-    private Models.Report report;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+
+        violations = await ViolationService.GetAsync();
+
+        isLoading = false;
+    }
+
+    private Models.Report report = new Models.Report() {
+        PersonId = String.Empty,
+        PoliceId = String.Empty,
+        VehicleId = String.Empty,
+        NgayLap = DateTime.Today,
+        DiaDiem = String.Empty,
+        TrangThai = Models.Report.Status.Open
+    };
+
+    private List<Models.Violation> violations = new(),
+        selected = new();
+
+    private bool isLoading = true;
 }
 

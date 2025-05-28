@@ -5,7 +5,7 @@ public class Report {
         Closed, // Da nop tien.
     };
 
-    required public int Id {get; set;}
+    public int Id {get; set;}
     required public string PersonId {get; set;}
     required public string PoliceId {get; set;}
     required public string VehicleId {get; set;}
@@ -15,8 +15,8 @@ public class Report {
     public int TongPhat {get; set;}
 
     // TODO: does this really need `required`?
-    required public Person Person {get; set;}
-    required public Vehicle Vehicle {get; set;}
-    required public Police Police {get; set;}
+    public Person? Person {get; set;}
+    public Vehicle? Vehicle {get; set;}
+    public Police? Police {get; set;}
 }
 
