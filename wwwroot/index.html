@@ -27,6 +27,37 @@
         <span class="dismiss">🗙</span>
     </div>
     <script src="_framework/blazor.webassembly.js"></script>
+    <script>
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            // Get all violation dropdowns
+            const dropdowns = document.querySelectorAll('.violation-dropdown');
+            const searchInputs = document.querySelectorAll('#searchViolation');
+
+            // Check if click is outside the dropdown and search input
+            let clickedOutside = true;
+
+            // Check if the click was inside a dropdown or search input
+            dropdowns.forEach(dropdown => {
+                if (dropdown.contains(event.target)) {
+                    clickedOutside = false;
+                }
+            });
+
+            searchInputs.forEach(input => {
+                if (input === event.target) {
+                    clickedOutside = false;
+                }
+            });
+
+            // If clicked outside, hide all dropdowns
+            if (clickedOutside) {
+                dropdowns.forEach(dropdown => {
+                    dropdown.style.display = 'none';
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

@@ -356,6 +356,150 @@ table td:last-child .btn {
     margin: 12px 0;
 }
 
+/* Styles for violation search and dropdown */
+.search-container {
+    position: relative;
+    width: 100%;
+}
+
+.violation-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.violation-item {
+    padding: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s;
+}
+
+.violation-item:hover {
+    background-color: #f0f7ff;
+}
+
+.violation-details {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 4px;
+}
+
+.violation-details span {
+    margin-right: 10px;
+}
+
+.searching-message, .no-results {
+    padding: 10px;
+    text-align: center;
+    color: #666;
+}
+
+.person-details {
+    margin-top: 5px;
+    padding: 5px 0;
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.vehicle-selection {
+    margin-top: 8px;
+}
+
+.vehicle-selection select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: white;
+}
+
+.listbox-wrapper {
+    display: flex;
+    gap: 20px;
+    margin: 15px 0;
+}
+
+.listbox, .selected {
+    flex: 1;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 10px;
+    height: 300px;
+    overflow-y: auto;
+    background-color: white;
+}
+
+.listbox .violation-item, .selected .item {
+    padding: 8px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.listbox .violation-item:hover {
+    background-color: #e9f5ff;
+}
+
+.selected .item {
+    background-color: #e9ffef;
+}
+
+.selected .item:hover {
+    background-color: #d4f7df;
+}
+
+.selected p {
+    margin-top: 0;
+}
+
+.checkbox-text.paid {
+    color: #28a745;  /* Màu xanh khi đã nộp phạt */
+}
+
+.checkbox-text.unpaid {
+    color: #dc3545;  /* Màu đỏ khi chưa nộp phạt */
+}
+
+/* Styles for violation summary */
+.violation-summary {
+    margin-top: 15px;
+    padding-top: 10px;
+}
+
+.violation-summary hr {
+    border: 0;
+    border-top: 1px dashed #ccc;
+    margin: 10px 0;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.total-fine {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.total-points {
+    color: #e67e22;
+    font-weight: bold;
+}
+
 /* Responsive đơn giản */
 @media (max-width: 768px) {
     body {
@@ -554,6 +698,48 @@ code {
 
 .checkbox-text.unpaid {
     color: #dc3545;  /* Màu đỏ khi chưa nộp phạt */
+}
+
+/* Styling for person details and vehicle selection */
+.person-details {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background-color: #e8f4f8;
+    border-left: 3px solid #17a2b8;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.vehicle-selection {
+    margin-top: 10px;
+}
+
+.vehicle-selection select {
+    margin-top: 5px;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    background-color: #f8f9fa;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.vehicle-selection select:focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.vehicle-selection option {
+    padding: 8px;
+}
+
+/* Loading indicator */
+.loading-indicator {
+    display: inline-block;
+    margin-left: 10px;
+    color: #6c757d;
+    font-size: 0.85rem;
 }
 
 

@@ -2,10 +2,13 @@
 @page "/reports/create/{Id:int}"
 
 @using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
 
 @inject ReportService ReportService
 @inject ViolationService ViolationService
+@inject PersonService PersonService
 @inject NavigationManager Nav
+@inject IJSRuntime JSRuntime
 
 <header>
     <h1>Tạo Biên bản Vi phạm Mới</h1>
@@ -19,7 +22,19 @@
     <input type="text"
         id="offenderId"
         required
-        @bind="report.PersonId"/>
+        @bind="report.PersonId"
+        @bind:event="oninput"
+        @onblur="FetchPersonDetails"/>
+    @if (isLoadingPerson)
+    {
+        <span>Đang tìm...</span>
+    }
+    @if (personDetails != null)
+    {
+        <div class="person-details">
+            <span>Họ tên: @personDetails.HoTen</span>
+        </div>
+    }
 </div>
 
 <div class="form-group">
@@ -37,21 +52,73 @@
         placeholder="Ví dụ: 29A-123.45"
         required
         @bind="report.VehicleId"/>
+    @if (personDetails != null && personDetails.Vehicles.Any())
+    {
+        <div class="vehicle-selection">
+            <span>Chọn xe:</span>
+            <select @onchange="SelectVehicle">
+                <option value="">-- Chọn biển số xe --</option>
+                @foreach (var vehicle in personDetails.Vehicles)
+                {
+                    <option value="@vehicle.Id">@vehicle.Id (@vehicle.BrandName @vehicle.TypeName)</option>
+                }
+            </select>
+        </div>
+    }
 </div>
 
 <!-- Lỗi vi phạm với listbox và tìm kiếm -->
 <div class="form-group">
     <label for="searchViolation">Tìm lỗi vi phạm:</label>
-    <input type="text"
-        id="searchViolation"
-        placeholder="Nhập để lọc...">
+    <div class="search-container">
+        <input type="text"
+            id="searchViolation"
+            placeholder="Nhập để lọc..."
+            @bind="searchTerm" 
+            @bind:event="oninput"
+            @onfocus="ShowViolationDropdown"
+            @onkeyup="SearchViolations"/>
+        
+        @if (showViolationDropdown)
+        {
+            <div class="violation-dropdown">
+                @if (isSearchingViolations)
+                {
+                    <div class="searching-message">Đang tìm...</div>
+                }
+                else if (filteredViolations.Any())
+                {
+                    <div class="violation-list">
+                        @foreach (var item in filteredViolations)
+                        {
+                            <div class="violation-item" @onclick="() => SelectViolationFromDropdown(item)">
+                                <strong>@item.Id</strong> - @item.MoTa
+                                <div class="violation-details">
+                                    <span>Mức phạt: @item.MucPhat.ToString("N0")đ</span>
+                                    <span>Điểm trừ: @item.DiemTru</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="no-results">Không tìm thấy lỗi vi phạm phù hợp</div>
+                }
+            </div>
+        }
+    </div>
 </div>
 
 <div class="listbox-wrapper">
     <div class="listbox" id="violationList">
         @foreach (var item in violations) {
-            <div data-code="@item.Id" @onclick="() => SelectViolation(item)">
-                @item.MoTa (@item.Id)
+            <div class="violation-item" data-code="@item.Id" @onclick="() => SelectViolation(item)">
+                <strong>@item.Id</strong> - @item.MoTa
+                <div class="violation-details">
+                    <span>Mức phạt: @item.MucPhat.ToString("N0")đ</span>
+                    <span>Điểm trừ: @item.DiemTru</span>
+                </div>
             </div>
         }
     </div>
@@ -59,7 +126,26 @@
         <p><strong>Các lỗi đã chọn:</strong></p>
         @foreach (var item in selected) {
             <div class="item" data-code="@item.Id" @onclick="() => DeselectViolation(item)">
-                @item.MoTa (@item.Id)
+                <strong>@item.Id</strong> - @item.MoTa
+                <div class="violation-details">
+                    <span>Mức phạt: @item.MucPhat.ToString("N0")đ</span>
+                    <span>Điểm trừ: @item.DiemTru</span>
+                </div>
+            </div>
+        }
+        
+        @if (selected.Any())
+        {
+            <div class="violation-summary">
+                <hr />
+                <div class="summary-item">
+                    <strong>Tổng tiền phạt:</strong>
+                    <span class="total-fine">@selected.Sum(v => v.MucPhat).ToString("N0")đ</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Tổng điểm trừ:</strong>
+                    <span class="total-points">@selected.Sum(v => v.DiemTru)</span>
+                </div>
             </div>
         }
     </div>
@@ -91,23 +177,24 @@
     </label>
 </div>
 
-<EditForm Model="@report" OnValidSubmit="HandleSubmit" class="violation-form">
-    <DataAnnotationsValidator />
-    <div class="form-actions">
-        <button type="submit" class="btn">Lưu Biên bản</button>
-        <button type="button" class="btn">Hủy</button>
-    </div>
-</EditForm>
-
+<div class="form-actions">
+    <button type="button" @onclick="HandleSubmit" class="btn">Lưu Biên bản</button>
+    <button type="button" class="btn">Hủy</button>
+</div>
 </form>
 
 @code {
     [Parameter]
-    public int? Id {get; set;}    protected override async Task OnInitializedAsync()
+    public int? Id {get; set;}
+    
+    protected override async Task OnInitializedAsync()
     {
         isLoading = true;
 
-        violations = await ViolationService.GetAsync();
+        // Load all violations initially
+        allViolations = await ViolationService.GetAsync() ?? new List<Models.Violation>();
+        violations = new List<Models.Violation>(allViolations);
+        filteredViolations = new List<Models.Violation>();
 
         // Nếu là chỉnh sửa báo cáo hiện có, đặt isPaid dựa trên trạng thái báo cáo
         if (Id.HasValue)
@@ -117,7 +204,9 @@
         }
 
         isLoading = false;
-    }protected async Task HandleSubmit()
+    }
+
+    protected async Task HandleSubmit()
     {
         // Cập nhật trạng thái nộp phạt
         report.TrangThai = isPaid ? Models.Report.Status.Closed : Models.Report.Status.Open;
@@ -141,6 +230,80 @@
     {
         selected.RemoveAll(v => v.Id == vi.Id);
         violations.Add(vi);
+        // Ensure the list remains sorted by ID
+        violations = violations.OrderBy(v => v.Id).ToList();
+    }
+
+    // Phương thức để tự động lấy thông tin người vi phạm qua CCCD
+    private async Task FetchPersonDetails()
+    {
+        if (string.IsNullOrWhiteSpace(report.PersonId) || report.PersonId.Length < 9)
+            return;
+
+        isLoadingPerson = true;
+        personDetails = await PersonService.GetDetailsAsync(report.PersonId);
+        isLoadingPerson = false;
+    }
+
+    // Phương thức để chọn xe từ dropdown
+    private void SelectVehicle(ChangeEventArgs e)
+    {
+        string? selectedVehicleId = e.Value?.ToString();
+        if (!string.IsNullOrEmpty(selectedVehicleId))
+        {
+            report.VehicleId = selectedVehicleId;
+        }
+    }
+
+    // Hiển thị dropdown khi focus vào ô tìm kiếm
+    private void ShowViolationDropdown()
+    {
+        showViolationDropdown = true;
+        filteredViolations = violations.Take(10).ToList();
+    }
+
+    // Tìm kiếm lỗi vi phạm dựa trên từ khóa
+    private async Task SearchViolations()
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            filteredViolations = violations.Take(10).ToList();
+            return;
+        }
+
+        isSearchingViolations = true;
+        
+        // Nếu search term thay đổi và đủ dài, thực hiện tìm kiếm từ server
+        if (searchTerm.Length >= 2)
+        {
+            var searchResults = await ViolationService.SearchAsync(searchTerm);
+            if (searchResults != null)
+            {
+                // Lọc ra các lỗi chưa được chọn
+                filteredViolations = searchResults
+                    .Where(v => !selected.Any(s => s.Id == v.Id))
+                    .ToList();
+            }
+        }
+        else
+        {
+            // Nếu search term quá ngắn, lọc từ danh sách hiện có
+            filteredViolations = violations
+                .Where(v => v.MoTa.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
+                            v.Id.ToString().Contains(searchTerm))
+                .Take(10)
+                .ToList();
+        }
+        
+        isSearchingViolations = false;
+    }
+
+    // Chọn lỗi vi phạm từ dropdown
+    private void SelectViolationFromDropdown(Models.Violation violation)
+    {
+        SelectViolation(violation);
+        searchTerm = string.Empty;
+        showViolationDropdown = false;
     }
 
     private Models.Report report = new Models.Report() {
@@ -150,16 +313,66 @@
         NgayLap = DateTime.Today,
         DiaDiem = String.Empty,
         TrangThai = Models.Report.Status.Open
-    };    private List<Models.Violation> violations = new(),
-        selected = new();    private bool isLoading = true;
+    };
+
+    private List<Models.Violation> allViolations = new();
+    private List<Models.Violation> violations = new();
+    private List<Models.Violation> filteredViolations = new();
+    private List<Models.Violation> selected = new();
+
+    private bool isLoading = true;
+    private bool isLoadingPerson = false;
+    private bool isSearchingViolations = false;
+    private bool showViolationDropdown = false;
+    private string searchTerm = string.Empty;
+    
     // Khởi tạo isPaid dựa trên trạng thái report
     private bool isPaid = false;
+    private PersonService.PersonDetails? personDetails;
 
     // Phương thức này được gọi khi trạng thái checkbox thay đổi
     private void UpdatePaidStatus(ChangeEventArgs e)
     {
         // Không cần làm gì thêm vì @bind sẽ tự cập nhật isPaid
         // Việc render lại sẽ tự động cập nhật class của span dựa trên giá trị isPaid
+    }
+
+    // Set up event handlers when component initializes
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Add click event listener to detect clicks outside the dropdown
+            await JSRuntime.InvokeVoidAsync("eval", @"
+                window.closeViolationDropdown = function() {
+                    const event = new Event('closeViolationDropdown');
+                    document.dispatchEvent(event);
+                }
+            ");
+            
+            // Set up the .NET event handler
+            objRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("document.addEventListener", 
+                "closeViolationDropdown", 
+                objRef.Value);
+        }
+    }
+
+    // JavaScript interop reference
+    private DotNetObjectReference<ReportForm>? objRef;
+
+    // Method that will be called from JavaScript
+    [JSInvokable]
+    public void CloseDropdown()
+    {
+        showViolationDropdown = false;
+        StateHasChanged();
+    }
+
+    // Clean up when component is disposed
+    public void Dispose()
+    {
+        objRef?.Dispose();
     }
 }
 
