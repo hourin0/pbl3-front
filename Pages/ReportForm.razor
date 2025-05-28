@@ -29,13 +29,17 @@
 <div class="listbox-wrapper">
     <div class="listbox" id="violationList">
         @foreach (var item in violations) {
-            <div data-code="@item.Id"> @item.MoTa (@item.Id) </div>
+            <div data-code="@item.Id" @onclick="() => SelectViolation(item)">
+                @item.MoTa (@item.Id)
+            </div>
         }
     </div>
     <div class="selected" id="selectedList">
         <p><strong>Các lỗi đã chọn:</strong></p>
         @foreach (var item in selected) {
-            <div data-code="@item.Id"> @item.MoTa (@item.Id) </div>
+            <div class="item" data-code="@item.Id" @onclick="() => DeselectViolation(item)">
+                @item.MoTa (@item.Id)
+            </div>
         }
     </div>
 </div>
@@ -77,6 +81,20 @@
         violations = await ViolationService.GetAsync();
 
         isLoading = false;
+    }
+
+    protected void SelectViolation(Models.Violation vi)
+    {
+        if (!selected.Any(v => v.Id == vi.Id)) {
+            violations.RemoveAll(v => v.Id == vi.Id);
+            selected.Add(vi);
+        }
+    }
+
+    protected void DeselectViolation(Models.Violation vi)
+    {
+        selected.RemoveAll(v => v.Id == vi.Id);
+        violations.Add(vi);
     }
 
     private Models.Report report = new Models.Report() {
