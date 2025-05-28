@@ -528,4 +528,32 @@ code {
 .btn { display: inline-block; padding: 8px 16px; background: #0056b3; color: #fff; text-decoration: none; border-radius: 5px; cursor: pointer; }
 .btn:hover { background: #003f7d; }
 
+/* Định dạng cho checkbox "Đã nộp phạt" */
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkbox-container input[type="checkbox"] {
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.checkbox-text {
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.checkbox-text.paid {
+    color: #28a745;  /* Màu xanh khi đã nộp phạt */
+}
+
+.checkbox-text.unpaid {
+    color: #dc3545;  /* Màu đỏ khi chưa nộp phạt */
+}
+
 

@@ -1,6 +1,8 @@
 @page "/reports/create"
 @page "/reports/create/{Id:int}"
 
+@using Microsoft.AspNetCore.Components.Forms
+
 @inject ReportService ReportService
 @inject ViolationService ViolationService
 @inject NavigationManager Nav
@@ -26,6 +28,15 @@
         id="policeId"
         required
         @bind="report.PoliceId"/>
+</div>
+
+<div class="form-group">
+    <label for="plateNumber">Biển số xe:</label>
+    <input type="text"
+        id="plateNumber"
+        placeholder="Ví dụ: 29A-123.45"
+        required
+        @bind="report.VehicleId"/>
 </div>
 
 <!-- Lỗi vi phạm với listbox và tìm kiếm -->
@@ -54,15 +65,6 @@
     </div>
 </div>
 
-<div class="form-group">
-    <label for="plateNumber">Biển số xe:</label>
-    <input type="text"
-        id="plateNumber"
-        placeholder="Ví dụ: 29A-123.45"
-        required
-        @bind="report.VehicleId"/>
-</div>
-
 <!-- Ngày lập biên bản -->
 <div class="form-group">
     <label for="violationDate">Ngày lập:</label>
@@ -74,12 +76,19 @@
 
 <!-- Địa điểm vi phạm -->
 <div class="form-group">
-    <label for="location">Địa điểm:</label>
-    <input type="text"
+    <label for="location">Địa điểm:</label>    <input type="text"
         id="location"
         placeholder="Nhập địa điểm vi phạm"
         required
         @bind="report.DiaDiem"/>
+</div>
+
+<!-- Trạng thái nộp phạt -->
+<div class="form-group">
+    <label class="checkbox-container">
+        <input type="checkbox" @bind="isPaid" @oninput="UpdatePaidStatus" />
+        <span class="@($"checkbox-text {(isPaid ? "paid" : "unpaid")}")">Đã nộp phạt</span>
+    </label>
 </div>
 
 <EditForm Model="@report" OnValidSubmit="HandleSubmit" class="violation-form">
@@ -94,19 +103,25 @@
 
 @code {
     [Parameter]
-    public int? Id {get; set;}
-
-    protected override async Task OnInitializedAsync()
+    public int? Id {get; set;}    protected override async Task OnInitializedAsync()
     {
         isLoading = true;
 
         violations = await ViolationService.GetAsync();
 
-        isLoading = false;
-    }
+        // Nếu là chỉnh sửa báo cáo hiện có, đặt isPaid dựa trên trạng thái báo cáo
+        if (Id.HasValue)
+        {
+            // Tải dữ liệu báo cáo nếu cần
+            isPaid = report.TrangThai == Models.Report.Status.Closed;
+        }
 
-    protected async Task HandleSubmit()
+        isLoading = false;
+    }protected async Task HandleSubmit()
     {
+        // Cập nhật trạng thái nộp phạt
+        report.TrangThai = isPaid ? Models.Report.Status.Closed : Models.Report.Status.Open;
+        
         var success = await ReportService.CreateAsync(report, selected);
         if (success)
             Nav.NavigateTo("/reports");
@@ -135,11 +150,16 @@
         NgayLap = DateTime.Today,
         DiaDiem = String.Empty,
         TrangThai = Models.Report.Status.Open
-    };
+    };    private List<Models.Violation> violations = new(),
+        selected = new();    private bool isLoading = true;
+    // Khởi tạo isPaid dựa trên trạng thái report
+    private bool isPaid = false;
 
-    private List<Models.Violation> violations = new(),
-        selected = new();
-
-    private bool isLoading = true;
+    // Phương thức này được gọi khi trạng thái checkbox thay đổi
+    private void UpdatePaidStatus(ChangeEventArgs e)
+    {
+        // Không cần làm gì thêm vì @bind sẽ tự cập nhật isPaid
+        // Việc render lại sẽ tự động cập nhật class của span dựa trên giá trị isPaid
+    }
 }
 
