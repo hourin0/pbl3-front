@@ -1,0 +1,162 @@
+@page "/vehicles"
+@inject VehicleService VehicleService
+@inject BrandService BrandService
+@inject TypeService TypeService
+@inject NavigationManager Nav
+
+<header>
+    <h1>Quản Lý Phương Tiện</h1>
+
+    <div class="header-right">
+        <input type="text"
+            placeholder="Tìm biển số xe..."
+            class="search-box"
+            id="searchInput"
+            @bind="searchTerm"
+            @onkeydown="HandleReturn"
+            @bind:event="oninput" />
+
+        <button class="btn create-btn" @onclick="CreateVehicle">
+            + Thêm phương tiện
+        </button>
+    </div>
+</header>
+
+@if (vehicles == null || brands == null || types == null) {
+    <p><em>Đang tải dữ liệu...</em></p>
+}
+else {
+    <table>
+        <thead>
+            <tr>
+                <th>Biển số xe</th>
+                <th>Hãng xe</th>
+                <th>Loại xe</th>
+                <th>ID Chủ xe</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var vehicle in filteredVehicles) {
+                <tr>
+                    <td>@vehicle.Id</td>
+                    <td>@GetBrandName(vehicle.BrandId)</td>
+                    <td>@GetTypeName(vehicle.TypeId)</td>
+                    <td>@vehicle.OwnerId</td>
+                    <td>
+                        <button class="btn edit-btn"
+                            @onclick="@(() => EditVehicle(vehicle.Id))">
+                            Sửa
+                        </button>
+                        <button class="btn delete-btn"
+                            @onclick="@(() => OpenDeleteModal(vehicle.Id))">
+                            Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (showDeleteModal)
+{
+    <div class="modal-backdrop" @onclick="CancelDelete"></div>
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Xác nhận xóa</h3>
+        </div>
+        <div class="modal-body">
+            <p>Bạn có chắc chắn muốn xóa phương tiện có biển số <strong>@vehicleToDeleteId</strong>?</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" @onclick="CancelDelete">Hủy</button>
+            <button class="btn delete-btn" @onclick="ConfirmDelete">Xóa</button>
+        </div>
+    </div>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        vehicles = await VehicleService.GetAsync();
+        brands = await BrandService.GetAsync();
+        types = await TypeService.GetAsync();
+        
+        FilterVehicles();
+    }
+
+    private void CreateVehicle()
+    {
+        Nav.NavigateTo("/vehicles/create");
+    }
+
+    private void EditVehicle(string id)
+    {
+        Nav.NavigateTo($"/vehicles/edit/{id}");
+    }
+
+    private void OpenDeleteModal(string id)
+    {
+        vehicleToDeleteId = id;
+        showDeleteModal = true;
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteModal = false;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!string.IsNullOrEmpty(vehicleToDeleteId))
+        {
+            await VehicleService.DeleteAsync(vehicleToDeleteId);
+            vehicles = await VehicleService.GetAsync();
+            FilterVehicles();
+            showDeleteModal = false;
+        }
+    }
+
+    private string GetBrandName(int brandId)
+    {
+        var brand = brands?.FirstOrDefault(b => b.Id == brandId);
+        return brand?.Ten ?? "Không xác định";
+    }
+
+    private string GetTypeName(int typeId)
+    {
+        var type = types?.FirstOrDefault(t => t.Id == typeId);
+        return type?.Ten ?? "Không xác định";
+    }
+
+    private void FilterVehicles()
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            filteredVehicles = vehicles?.ToList() ?? new List<Models.Vehicle>();
+        }
+        else
+        {
+            filteredVehicles = vehicles?
+                .Where(v => v.Id.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .ToList() ?? new List<Models.Vehicle>();
+        }
+    }
+
+    private async Task HandleReturn(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            FilterVehicles();
+        }
+    }
+
+    private List<Models.Vehicle>? vehicles;
+    private List<Models.Vehicle> filteredVehicles = new();
+    private List<Models.Brand>? brands;
+    private List<Models.Type>? types;
+    private string searchTerm = string.Empty;
+    private bool showDeleteModal = false;
+    private string vehicleToDeleteId = string.Empty;
+}

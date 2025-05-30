@@ -1,0 +1,214 @@
+@page "/vehicles/create"
+@page "/vehicles/edit/{Id}"
+
+@inject VehicleService VehicleService
+@inject BrandService BrandService
+@inject TypeService TypeService
+@inject PersonService PersonService
+@inject NavigationManager Nav
+
+<header>
+    <h1>@(isEditing ? "Sửa Thông Tin Phương Tiện" : "Thêm Phương Tiện Mới")</h1>
+    <a href="/vehicles" class="btn">Quay lại danh sách</a>
+</header>
+
+<form class="vehicle-form" @onsubmit="HandleSubmit">
+    <div class="form-group">
+        <label for="licensePlate">Biển số xe:</label>
+        <input type="text" 
+               id="licensePlate" 
+               @bind="vehicle.Id" 
+               @bind:event="oninput"
+               required
+               disabled="@isEditing"
+               placeholder="Ví dụ: 29A-123.45"/>
+        @if (isEditing)
+        {
+            <input type="hidden" @bind="vehicle.Id" />
+        }
+    </div>
+
+    <div class="form-group">
+        <label for="ownerId">CCCD/CMND chủ xe:</label>
+        <div class="search-container">
+            <input type="text" 
+                id="ownerId" 
+                @bind="vehicle.OwnerId" 
+                @bind:event="oninput"
+                required 
+                @onblur="ValidateOwner"
+                placeholder="Nhập số CCCD/CMND của chủ xe"/>
+                
+            @if (isValidatingOwner)
+            {
+                <span class="validation-message">Đang kiểm tra...</span>
+            }
+            else if (ownerValidated && !string.IsNullOrEmpty(ownerName))
+            {
+                <span class="validation-message success">Chủ xe: @ownerName</span>
+            }
+            else if (ownerValidated && string.IsNullOrEmpty(ownerName))
+            {
+                <span class="validation-message error">Không tìm thấy chủ xe với CCCD/CMND này</span>
+            }
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="vehicleType">Loại phương tiện:</label>
+        <select id="vehicleType" @bind="vehicle.TypeId" required>
+            <option value="0" disabled selected>-- Chọn loại phương tiện --</option>
+            @if (types != null)
+            {
+                foreach (var type in types)
+                {
+                    <option value="@type.Id">@type.Ten</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="vehicleBrand">Hãng xe:</label>
+        <select id="vehicleBrand" @bind="vehicle.BrandId" required>
+            <option value="0" disabled selected>-- Chọn hãng xe --</option>
+            @if (brands != null)
+            {
+                foreach (var brand in brands)
+                {
+                    <option value="@brand.Id">@brand.Ten</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn" disabled="@(!isFormValid)">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
+        <a href="/vehicles" class="btn cancel-btn">Hủy</a>
+    </div>
+</form>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="error-message">
+        <p>@errorMessage</p>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+
+    private Models.Vehicle vehicle = new()
+    {
+        Id = string.Empty,
+        BrandId = 0,
+        TypeId = 0,
+        OwnerId = string.Empty
+    };
+
+    private List<Models.Brand>? brands;
+    private List<Models.Type>? types;
+    private bool isEditing = false;
+    private string errorMessage = string.Empty;
+    private bool isValidatingOwner = false;
+    private bool ownerValidated = false;
+    private string ownerName = string.Empty;
+
+    private bool isFormValid => !string.IsNullOrWhiteSpace(vehicle.Id) && 
+                               !string.IsNullOrWhiteSpace(vehicle.OwnerId) && 
+                               vehicle.BrandId > 0 && 
+                               vehicle.TypeId > 0 &&
+                               ownerValidated &&
+                               !string.IsNullOrEmpty(ownerName);
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load brands and types
+        brands = await BrandService.GetAsync();
+        types = await TypeService.GetAsync();
+
+        isEditing = !string.IsNullOrEmpty(Id);
+        
+        if (isEditing)
+        {
+            var existingVehicle = await VehicleService.GetAsync(Id);
+            if (existingVehicle != null)
+            {
+                vehicle = existingVehicle;
+                await ValidateOwner();
+            }
+            else
+            {
+                errorMessage = "Không tìm thấy thông tin phương tiện này!";
+                isEditing = false;
+            }
+        }
+    }
+
+    private async Task ValidateOwner()
+    {
+        if (string.IsNullOrWhiteSpace(vehicle.OwnerId))
+        {
+            ownerValidated = false;
+            ownerName = string.Empty;
+            return;
+        }
+
+        isValidatingOwner = true;
+        ownerValidated = true;
+        
+        try
+        {
+            var person = await PersonService.GetAsync(vehicle.OwnerId);
+            ownerName = person?.HoTen ?? string.Empty;
+        }
+        catch
+        {
+            ownerName = string.Empty;
+        }
+        finally
+        {
+            isValidatingOwner = false;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        errorMessage = string.Empty;
+
+        try
+        {
+            bool success;
+            
+            if (isEditing)
+            {
+                success = await VehicleService.UpdateAsync(vehicle);
+                if (success)
+                {
+                    Nav.NavigateTo("/vehicles");
+                }
+                else
+                {
+                    errorMessage = "Cập nhật thông tin thất bại. Vui lòng thử lại!";
+                }
+            }
+            else
+            {
+                success = await VehicleService.CreateAsync(vehicle);
+                if (success)
+                {
+                    Nav.NavigateTo("/vehicles");
+                }
+                else
+                {
+                    errorMessage = "Thêm phương tiện mới thất bại. Vui lòng thử lại!";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Lỗi: {ex.Message}";
+        }
+    }
+}
