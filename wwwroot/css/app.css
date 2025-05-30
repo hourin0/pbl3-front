@@ -651,6 +651,97 @@ table td:last-child .btn {
     gap: 10px;
 }
 
+/* Report Status Styles */
+.status-paid {
+    background-color: #c6f6d5;
+    color: #22543d;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.status-unpaid {
+    background-color: #fed7d7;
+    color: #822727;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+/* Payment Success Notification */
+.notification-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.notification-modal {
+    background-color: white;
+    border-radius: 8px;
+    width: 450px;
+    max-width: 90%;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.notification-header {
+    padding: 15px 20px;
+    background-color: #48bb78;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-header h3 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: white;
+    cursor: pointer;
+}
+
+.notification-body {
+    padding: 20px;
+}
+
+.notification-message {
+    font-size: 18px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.person-name {
+    font-weight: bold;
+    color: #2c5282;
+}
+
+.payment-summary {
+    background-color: #f0fff4;
+    border: 1px solid #c6f6d5;
+    border-radius: 6px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.notification-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #e2e8f0;
+    text-align: right;
+}
+
 /* Responsive đơn giản */
 @media (max-width: 768px) {
     body {

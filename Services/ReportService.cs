@@ -10,6 +10,47 @@ public class ReportService {
     public async Task<List<Models.ReportInfo>?> GetReportsAsync()
         => await _http.GetFromJsonAsync<List<Models.ReportInfo>>
             ("api/reportinfo");
+            
+    public async Task<Models.Report?> GetReportAsync(int id)
+    {
+        try
+        {
+            return await _http.GetFromJsonAsync<Models.Report>($"api/report/{id}");
+        }
+        catch
+        {
+            return null;
+        }
+    }
+    
+    public async Task<List<Models.Violation>?> GetReportViolationsAsync(int reportId)
+    {
+        try
+        {
+            var reportInfos = await _http.GetFromJsonAsync<List<Models.ReportInfo>>($"api/reportinfo/report/{reportId}");
+            if (reportInfos == null || !reportInfos.Any())
+                return new List<Models.Violation>();
+                
+            return reportInfos.Select(ri => ri.Violation).ToList();
+        }
+        catch
+        {
+            return new List<Models.Violation>();
+        }
+    }
+    
+    public async Task<bool> UpdateAsync(Models.Report report)
+    {
+        try
+        {
+            var response = await _http.PutAsJsonAsync($"api/report/{report.Id}", report);
+            return response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     public async Task<bool> CreateAsync(
         Models.Report r,

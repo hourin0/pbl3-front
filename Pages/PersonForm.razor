@@ -9,18 +9,16 @@
     <a href="/people" class="btn">Quay lại danh sách</a>
 </header>
 
-<form class="person-form" @onsubmit="HandleSubmit">
-    <div class="form-group">
+<form class="person-form" @onsubmit="HandleSubmit">    <div class="form-group">
         <label for="cccd">CCCD/CMND:</label>
         <input type="text" 
                id="cccd" 
                @bind="person.CCCD" 
                @bind:event="oninput"
-               required
-               disabled="@isEditing" />
+               required />
         @if (isEditing)
         {
-            <input type="hidden" @bind="person.CCCD" />
+            <input type="hidden" @bind="originalCCCD" />
         }
     </div>
 
@@ -64,9 +62,7 @@
 
 @code {
     [Parameter]
-    public string? CCCD { get; set; }
-
-    private Models.Person person = new()
+    public string? CCCD { get; set; }    private Models.Person person = new()
     {
         CCCD = string.Empty,
         HoTen = string.Empty,
@@ -76,17 +72,18 @@
 
     private bool isEditing = false;
     private string errorMessage = string.Empty;
+    private string originalCCCD = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         isEditing = !string.IsNullOrEmpty(CCCD);
-        
-        if (isEditing)
+          if (isEditing)
         {
             var existingPerson = await PersonService.GetAsync(CCCD);
             if (existingPerson != null)
             {
                 person = existingPerson;
+                originalCCCD = existingPerson.CCCD; // Lưu trữ CCCD gốc
             }
             else
             {
@@ -105,8 +102,7 @@
             bool success;
             
             if (isEditing)
-            {
-                success = await PersonService.UpdateAsync(person);
+            {                success = await PersonService.UpdateAsync(person, originalCCCD);
                 if (success)
                 {
                     Nav.NavigateTo("/people");

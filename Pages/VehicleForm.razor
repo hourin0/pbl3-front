@@ -12,19 +12,17 @@
     <a href="/vehicles" class="btn">Quay lại danh sách</a>
 </header>
 
-<form class="vehicle-form" @onsubmit="HandleSubmit">
-    <div class="form-group">
+<form class="vehicle-form" @onsubmit="HandleSubmit">    <div class="form-group">
         <label for="licensePlate">Biển số xe:</label>
         <input type="text" 
                id="licensePlate" 
                @bind="vehicle.Id" 
                @bind:event="oninput"
                required
-               disabled="@isEditing"
                placeholder="Ví dụ: 29A-123.45"/>
         @if (isEditing)
         {
-            <input type="hidden" @bind="vehicle.Id" />
+            <input type="hidden" @bind="originalId" />
         }
     </div>
 
@@ -97,9 +95,7 @@
 
 @code {
     [Parameter]
-    public string? Id { get; set; }
-
-    private Models.Vehicle vehicle = new()
+    public string? Id { get; set; }    private Models.Vehicle vehicle = new()
     {
         Id = string.Empty,
         BrandId = 0,
@@ -114,6 +110,7 @@
     private bool isValidatingOwner = false;
     private bool ownerValidated = false;
     private string ownerName = string.Empty;
+    private string originalId = string.Empty;
 
     private bool isFormValid => !string.IsNullOrWhiteSpace(vehicle.Id) && 
                                !string.IsNullOrWhiteSpace(vehicle.OwnerId) && 
@@ -129,13 +126,13 @@
         types = await TypeService.GetAsync();
 
         isEditing = !string.IsNullOrEmpty(Id);
-        
-        if (isEditing)
+          if (isEditing)
         {
             var existingVehicle = await VehicleService.GetAsync(Id);
             if (existingVehicle != null)
             {
                 vehicle = existingVehicle;
+                originalId = existingVehicle.Id; // Lưu trữ ID gốc
                 await ValidateOwner();
             }
             else
@@ -180,10 +177,10 @@
         try
         {
             bool success;
-            
-            if (isEditing)
+              if (isEditing)
             {
-                success = await VehicleService.UpdateAsync(vehicle);
+                // Sử dụng originalId khi cập nhật để server có thể tìm đúng bản ghi cần cập nhật
+                success = await VehicleService.UpdateAsync(vehicle, originalId);
                 if (success)
                 {
                     Nav.NavigateTo("/vehicles");

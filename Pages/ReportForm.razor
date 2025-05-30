@@ -1,5 +1,5 @@
 @page "/reports/create"
-@page "/reports/create/{Id:int}"
+@page "/reports/edit/{Id:int}"
 
 @using Microsoft.AspNetCore.Components.Forms
 @implements IDisposable
@@ -11,20 +11,51 @@
 @inject IJSRuntime JSRuntime
 
 <header>
-    <h1>Tạo Biên bản Vi phạm Mới</h1>
+    <h1>@(isEditing ? "Sửa Biên bản Vi phạm" : "Tạo Biên bản Vi phạm Mới")</h1>
     <a href="/reports/" class="btn">Quay lại danh sách</a>
 </header>
 
-<form action="/submit-violation" method="POST" class="violation-form">
+@if (showNotification)
+{
+    <div class="notification-overlay" @onclick="CloseNotification">
+        <div class="notification-modal">
+            <div class="notification-header">
+                <h3>Xác nhận thanh toán</h3>
+                <button class="close-btn" @onclick="CloseNotification">&times;</button>
+            </div>
+            <div class="notification-body">
+                <p class="notification-message">
+                    <span class="person-name">@personDetails?.HoTen</span> đã nộp phạt thành công!
+                </p>
+                <div class="payment-summary">
+                    <div class="summary-item">
+                        <strong>Tổng tiền phạt:</strong> 
+                        <span>@selected.Sum(v => v.MucPhat).ToString("N0")đ</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>Tổng điểm trừ:</strong> 
+                        <span>@selected.Sum(v => v.DiemTru)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="notification-footer">
+                <button class="btn" @onclick="CloseNotification">Đóng</button>
+            </div>
+        </div>
+    </div>
+}
+
+<form class="violation-form">
 
 <div class="form-group">
-    <label for="plateNumber">CCCD Người vi phạm</label>
+    <label for="offenderId">CCCD Người vi phạm</label>
     <input type="text"
         id="offenderId"
         required
         @bind="report.PersonId"
         @bind:event="oninput"
-        @onblur="FetchPersonDetails"/>
+        @onblur="FetchPersonDetails"
+        placeholder="Nhập CCCD người vi phạm"/>
     @if (isLoadingPerson)
     {
         <span>Đang tìm...</span>
@@ -38,11 +69,12 @@
 </div>
 
 <div class="form-group">
-    <label for="plateNumber">CCCD Cán bộ</label>
+    <label for="policeId">CCCD Cán bộ</label>
     <input type="text"
         id="policeId"
         required
-        @bind="report.PoliceId"/>
+        @bind="report.PoliceId"
+        placeholder="Nhập CCCD cán bộ"/>
 </div>
 
 <div class="form-group">
@@ -162,7 +194,8 @@
 
 <!-- Địa điểm vi phạm -->
 <div class="form-group">
-    <label for="location">Địa điểm:</label>    <input type="text"
+    <label for="location">Địa điểm:</label>    
+    <input type="text"
         id="location"
         placeholder="Nhập địa điểm vi phạm"
         required
@@ -173,13 +206,13 @@
 <div class="form-group">
     <label class="checkbox-container">
         <input type="checkbox" @bind="isPaid" @oninput="UpdatePaidStatus" />
-        <span class="@($"checkbox-text {(isPaid ? "paid" : "unpaid")}")">Đã nộp phạt</span>
+        <span class="@($"checkbox-text {(isPaid ? "paid" : "unpaid")}")">@(isPaid ? "Đã nộp phạt" : "Chưa nộp phạt")</span>
     </label>
 </div>
 
 <div class="form-actions">
-    <button type="button" @onclick="HandleSubmit" class="btn">Lưu Biên bản</button>
-    <button type="button" class="btn">Hủy</button>
+    <button type="button" @onclick="HandleSubmit" class="btn">@(isEditing ? "Cập nhật" : "Lưu Biên bản")</button>
+    <a href="/reports" class="btn cancel-btn">Hủy</a>
 </div>
 </form>
 
@@ -193,14 +226,34 @@
 
         // Load all violations initially
         allViolations = await ViolationService.GetAsync() ?? new List<Models.Violation>();
-        violations = new List<Models.Violation>(allViolations);
-        filteredViolations = new List<Models.Violation>();
-
-        // Nếu là chỉnh sửa báo cáo hiện có, đặt isPaid dựa trên trạng thái báo cáo
-        if (Id.HasValue)
+        
+        isEditing = Id.HasValue && Id.Value > 0;
+        
+        if (isEditing)
         {
-            // Tải dữ liệu báo cáo nếu cần
-            isPaid = report.TrangThai == Models.Report.Status.Closed;
+            // Load report data
+            var existingReport = await ReportService.GetReportAsync(Id.Value);
+            if (existingReport != null)
+            {
+                report = existingReport;
+                isPaid = report.TrangThai == Models.Report.Status.Closed;
+                
+                // Load report violations
+                selected = await ReportService.GetReportViolationsAsync(Id.Value) ?? new List<Models.Violation>();
+                
+                // Remove selected violations from available ones
+                violations = allViolations
+                    .Where(v => !selected.Any(s => s.Id == v.Id))
+                    .ToList();
+                
+                // Get person details
+                await FetchPersonDetails();
+            }
+        }
+        else
+        {
+            violations = new List<Models.Violation>(allViolations);
+            filteredViolations = new List<Models.Violation>();
         }
 
         isLoading = false;
@@ -209,13 +262,33 @@
     protected async Task HandleSubmit()
     {
         // Cập nhật trạng thái nộp phạt
+        bool previousStatus = report.TrangThai == Models.Report.Status.Closed;
         report.TrangThai = isPaid ? Models.Report.Status.Closed : Models.Report.Status.Open;
         
-        var success = await ReportService.CreateAsync(report, selected);
-        if (success)
-            Nav.NavigateTo("/reports");
+        bool success;
+        
+        if (isEditing)
+        {
+            // If status changed from unpaid to paid, show notification
+            bool showPaymentNotification = !previousStatus && isPaid;
+            
+            success = await ReportService.UpdateAsync(report);
+            
+            if (success && showPaymentNotification)
+            {
+                showNotification = true;
+            }
+            else if (success)
+            {
+                Nav.NavigateTo("/reports");
+            }
+        }
         else
-            Console.WriteLine("Failed to create report");
+        {
+            success = await ReportService.CreateAsync(report, selected);
+            if (success)
+                Nav.NavigateTo("/reports");
+        }
     }
 
     protected void SelectViolation(Models.Violation vi)
@@ -305,6 +378,13 @@
         searchTerm = string.Empty;
         showViolationDropdown = false;
     }
+    
+    // Đóng thông báo nộp phạt thành công
+    private void CloseNotification()
+    {
+        showNotification = false;
+        Nav.NavigateTo("/reports");
+    }
 
     private Models.Report report = new Models.Report() {
         PersonId = String.Empty,
@@ -325,6 +405,8 @@
     private bool isSearchingViolations = false;
     private bool showViolationDropdown = false;
     private string searchTerm = string.Empty;
+    private bool isEditing = false;
+    private bool showNotification = false;
     
     // Khởi tạo isPaid dựa trên trạng thái report
     private bool isPaid = false;
@@ -336,38 +418,9 @@
         // Không cần làm gì thêm vì @bind sẽ tự cập nhật isPaid
         // Việc render lại sẽ tự động cập nhật class của span dựa trên giá trị isPaid
     }
-
-    // Set up event handlers when component initializes
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            // Add click event listener to detect clicks outside the dropdown
-            await JSRuntime.InvokeVoidAsync("eval", @"
-                window.closeViolationDropdown = function() {
-                    const event = new Event('closeViolationDropdown');
-                    document.dispatchEvent(event);
-                }
-            ");
-            
-            // Set up the .NET event handler
-            objRef = DotNetObjectReference.Create(this);
-            await JSRuntime.InvokeVoidAsync("document.addEventListener", 
-                "closeViolationDropdown", 
-                objRef.Value);
-        }
-    }
-
+    
     // JavaScript interop reference
     private DotNetObjectReference<ReportForm>? objRef;
-
-    // Method that will be called from JavaScript
-    [JSInvokable]
-    public void CloseDropdown()
-    {
-        showViolationDropdown = false;
-        StateHasChanged();
-    }
 
     // Clean up when component is disposed
     public void Dispose()

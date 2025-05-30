@@ -49,13 +49,16 @@ public class PersonService {
         {
             return false;
         }
-    }
-
-    public async Task<bool> UpdateAsync(Models.Person person)
+    }    public async Task<bool> UpdateAsync(Models.Person person, string originalCCCD = "")
     {
         try
         {
-            var response = await _http.PutAsJsonAsync($"api/person/{person.CCCD}", person);
+            // Nếu có originalCCCD và nó khác với CCCD hiện tại, sử dụng originalCCCD trong URL
+            string cccdForUrl = !string.IsNullOrEmpty(originalCCCD) && originalCCCD != person.CCCD 
+                ? originalCCCD 
+                : person.CCCD;
+                
+            var response = await _http.PutAsJsonAsync($"api/person/{cccdForUrl}", person);
             return response.IsSuccessStatusCode;
         }
         catch

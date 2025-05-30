@@ -1,5 +1,6 @@
 @page "/reports"
 @inject ReportService ReportService
+@inject NavigationManager Nav
 
 <header>
     <h1>Danh sách biên bản</h1>
@@ -24,6 +25,7 @@ else {
             <th>CCCD</th>
             <th>Tên</th>
             <th>Mô tả</th>
+            <th>Trạng thái</th>
             <th>Hành động</th>
             </tr>
         </thead>
@@ -35,8 +37,12 @@ else {
                 <td>@report.Report.Person.HoTen</td>
                 <td>@report.Violation.MoTa</td>
                 <td>
-                    <a class="btn edit-btn">Sửa</a>
-                    <button class="btn delete-btn">Xóa</button>
+                    <span class="@(report.Report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                        @(report.Report.TrangThai == Models.Report.Status.Closed ? "Đã nộp phạt" : "Chưa nộp phạt")
+                    </span>
+                </td>
+                <td>
+                    <button class="btn edit-btn" @onclick="@(() => EditReport(report.Report.Id))">Sửa</button>
                 </td>
                 </tr>
             }
@@ -45,11 +51,21 @@ else {
 }
 
 @code {
+    private List<Models.ReportInfo>? reports;
+
     protected override async Task OnInitializedAsync()
+    {
+        await LoadReports();
+    }
+
+    private async Task LoadReports()
     {
         reports = await ReportService.GetReportsAsync();
     }
 
-    private List<Models.ReportInfo>? reports;
+    private void EditReport(int id)
+    {
+        Nav.NavigateTo($"/reports/edit/{id}");
+    }
 }
 

@@ -55,13 +55,16 @@ public class VehicleService {
         {
             return false;
         }
-    }
-
-    public async Task<bool> UpdateAsync(Models.Vehicle vehicle)
+    }    public async Task<bool> UpdateAsync(Models.Vehicle vehicle, string originalId = "")
     {
         try
         {
-            var response = await _http.PutAsJsonAsync($"api/vehicle/{vehicle.Id}", vehicle);
+            // Nếu có originalId và nó khác với ID hiện tại, sử dụng originalId trong URL
+            string idForUrl = !string.IsNullOrEmpty(originalId) && originalId != vehicle.Id 
+                ? originalId 
+                : vehicle.Id;
+                
+            var response = await _http.PutAsJsonAsync($"api/vehicle/{idForUrl}", vehicle);
             return response.IsSuccessStatusCode;
         }
         catch
