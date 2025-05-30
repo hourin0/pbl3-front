@@ -1,4 +1,6 @@
 using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
 
 namespace pbl3_front;
 public class PersonService {
@@ -33,6 +35,32 @@ public class PersonService {
         }
         catch {
             return null;
+        }
+    }
+
+    public async Task<bool> CreateAsync(Models.Person person)
+    {
+        try
+        {
+            var response = await _http.PostAsJsonAsync("api/person", person);
+            return response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public async Task<bool> UpdateAsync(Models.Person person)
+    {
+        try
+        {
+            var response = await _http.PutAsJsonAsync($"api/person/{person.CCCD}", person);
+            return response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
         }
     }
 

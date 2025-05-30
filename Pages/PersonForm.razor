@@ -1,0 +1,137 @@
+@page "/people/create"
+@page "/people/edit/{CCCD}"
+
+@inject PersonService PersonService
+@inject NavigationManager Nav
+
+<header>
+    <h1>@(isEditing ? "Sửa Thông Tin Người" : "Thêm Người Mới")</h1>
+    <a href="/people" class="btn">Quay lại danh sách</a>
+</header>
+
+<form class="person-form" @onsubmit="HandleSubmit">
+    <div class="form-group">
+        <label for="cccd">CCCD/CMND:</label>
+        <input type="text" 
+               id="cccd" 
+               @bind="person.CCCD" 
+               @bind:event="oninput"
+               required
+               disabled="@isEditing" />
+        @if (isEditing)
+        {
+            <input type="hidden" @bind="person.CCCD" />
+        }
+    </div>
+
+    <div class="form-group">
+        <label for="name">Họ tên:</label>
+        <input type="text" 
+               id="name" 
+               @bind="person.HoTen" 
+               required />
+    </div>
+
+    <div class="form-group">
+        <label for="address">Địa chỉ:</label>
+        <input type="text" 
+               id="address" 
+               @bind="person.DiaChi" 
+               required />
+    </div>
+
+    <div class="form-group">
+        <label for="phone">Số điện thoại:</label>
+        <input type="tel" 
+               id="phone" 
+               @bind="person.SDT" 
+               required
+               placeholder="Nhập số điện thoại" />
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
+        <a href="/people" class="btn cancel-btn">Hủy</a>
+    </div>
+</form>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="error-message">
+        <p>@errorMessage</p>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? CCCD { get; set; }
+
+    private Models.Person person = new()
+    {
+        CCCD = string.Empty,
+        HoTen = string.Empty,
+        DiaChi = string.Empty,
+        SDT = string.Empty
+    };
+
+    private bool isEditing = false;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isEditing = !string.IsNullOrEmpty(CCCD);
+        
+        if (isEditing)
+        {
+            var existingPerson = await PersonService.GetAsync(CCCD);
+            if (existingPerson != null)
+            {
+                person = existingPerson;
+            }
+            else
+            {
+                errorMessage = "Không tìm thấy thông tin người này!";
+                isEditing = false;
+            }
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        errorMessage = string.Empty;
+
+        try
+        {
+            bool success;
+            
+            if (isEditing)
+            {
+                success = await PersonService.UpdateAsync(person);
+                if (success)
+                {
+                    Nav.NavigateTo("/people");
+                }
+                else
+                {
+                    errorMessage = "Cập nhật thông tin thất bại. Vui lòng thử lại!";
+                }
+            }
+            else
+            {
+                success = await PersonService.CreateAsync(person);
+                if (success)
+                {
+                    Nav.NavigateTo("/people");
+                }
+                else
+                {
+                    errorMessage = "Thêm người mới thất bại. Vui lòng thử lại!";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Lỗi: {ex.Message}";
+        }
+    }
+}

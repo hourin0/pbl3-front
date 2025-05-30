@@ -1,10 +1,10 @@
 @page "/people"
 @inject PersonService PersonService
+@inject NavigationManager Nav
 
 <header>
     <h1>Quản Lý Người</h1>
 
-    <!-- Looks like shit, but works. -->
     <div class="header-right">
         <input type="text"
             placeholder="Tìm họ tên, CMND..."
@@ -14,9 +14,9 @@
             @onkeydown="HandleReturn"
             @bind:event="oninput" />
 
-        <a href="create-person.html" class="btn create-btn">
+        <button class="btn create-btn" @onclick="CreatePerson">
             + Thêm người
-        </a>
+        </button>
     </div>
 </header>
 
@@ -43,11 +43,11 @@ else {
                 <td>@person.SDT</td>
                 <td>
                     <button class="btn edit-btn"
-                        @onclick="@(() => UpdatePerson(person.CCCD))">
+                        @onclick="@(() => EditPerson(person.CCCD))">
                         Sửa
                     </button>
-                    <button class="btn edit-btn"
-                        @onclick="@(() => DeletePerson(person.CCCD))">
+                    <button class="btn delete-btn"
+                        @onclick="@(() => OpenDeleteModal(person.CCCD, person.HoTen))">
                         Xóa
                     </button>
                 </td>
@@ -57,21 +57,64 @@ else {
     </table>
 }
 
+@if (showDeleteModal)
+{
+    <div class="modal-backdrop" @onclick="CancelDelete"></div>
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Xác nhận xóa</h3>
+        </div>
+        <div class="modal-body">
+            <p>Bạn có chắc chắn muốn xóa <strong>@personToDeleteName</strong>?</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" @onclick="CancelDelete">Hủy</button>
+            <button class="btn delete-btn" @onclick="ConfirmDelete">Xóa</button>
+        </div>
+    </div>
+}
+
 @code {
     protected override async Task OnInitializedAsync()
     {
         people = await PersonService.GetAsync();
     }
 
-    private async Task DeletePerson(string id)
+    private void CreatePerson()
     {
-        await PersonService.DeleteAsync(id);
+        Nav.NavigateTo("/people/create");
+    }
+
+    private void EditPerson(string id)
+    {
+        Nav.NavigateTo($"/people/edit/{id}");
+    }
+
+    private async Task ReloadPeople()
+    {
         people = await PersonService.GetAsync();
     }
 
-    private async Task UpdatePerson(string id)
+    private void OpenDeleteModal(string id, string name)
     {
-        people = await PersonService.GetAsync();
+        personToDeleteId = id;
+        personToDeleteName = name;
+        showDeleteModal = true;
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteModal = false;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!string.IsNullOrEmpty(personToDeleteId))
+        {
+            await PersonService.DeleteAsync(personToDeleteId);
+            showDeleteModal = false;
+            await ReloadPeople();
+        }
     }
 
     private async Task ReloadSearch()
@@ -90,5 +133,8 @@ else {
 
     private List<Models.Person>? people;
     private string searchTerm = String.Empty;
+    private bool showDeleteModal = false;
+    private string personToDeleteId = string.Empty;
+    private string personToDeleteName = string.Empty;
 }
 
