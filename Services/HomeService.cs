@@ -7,6 +7,23 @@ public class HomeService {
         _http = http;
     }
 
+    public async Task<int> 払わないレポート数()
+    {
+        var reports = await _http.GetFromJsonAsync
+            <List<Models.Report>>
+            ("api/report");
+
+        if (reports == null)
+            return 0;
+
+        var status = Models.Report.Status.Closed;
+        var unpaid = reports.Where(e =>
+            e.TrangThai == status
+        );
+
+        return unpaid.Count();
+    }
+
     public async Task<int> 今月のレポート数()
     {
         var reports = await _http.GetFromJsonAsync
