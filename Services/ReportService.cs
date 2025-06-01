@@ -10,44 +10,49 @@ public class ReportService {
     public async Task<List<Models.ReportInfo>?> GetReportsAsync()
         => await _http.GetFromJsonAsync<List<Models.ReportInfo>>
             ("api/reportinfo");
-            
+
     public async Task<Models.Report?> GetReportAsync(int id)
     {
-        try
-        {
-            return await _http.GetFromJsonAsync<Models.Report>($"api/report/{id}");
+        try {
+            return await _http
+                .GetFromJsonAsync<Models.Report>(
+                    $"api/report/{id}"
+                );
         }
-        catch
-        {
+        catch {
             return null;
         }
     }
-    
-    public async Task<List<Models.Violation>?> GetReportViolationsAsync(int reportId)
+
+    public async Task<List<Models.Violation>?> GetViolationsAsync(
+        int reportId)
     {
-        try
-        {
-            var reportInfos = await _http.GetFromJsonAsync<List<Models.ReportInfo>>($"api/reportinfo/report/{reportId}");
+        try {
+            var reportInfos = await _http
+                .GetFromJsonAsync<List<Models.ReportInfo>>(
+                    $"api/reportinfo/report/{reportId}"
+                );
             if (reportInfos == null || !reportInfos.Any())
                 return new List<Models.Violation>();
-                
+
             return reportInfos.Select(ri => ri.Violation).ToList();
         }
-        catch
-        {
+        catch {
             return new List<Models.Violation>();
         }
     }
-    
+
     public async Task<bool> UpdateAsync(Models.Report report)
     {
-        try
-        {
-            var response = await _http.PutAsJsonAsync($"api/report/{report.Id}", report);
+        try {
+            var response = await _http
+                .PutAsJsonAsync(
+                    $"api/report/{report.Id}",
+                    report
+                );
             return response.IsSuccessStatusCode;
         }
-        catch
-        {
+        catch {
             return false;
         }
     }
@@ -69,7 +74,11 @@ public class ReportService {
                 ViolationId = v.Id
             };
 
-            var result = await _http.PostAsJsonAsync("api/reportinfo", rinf);
+            var result = await _http.PostAsJsonAsync(
+                "api/reportinfo",
+                rinf
+            );
+
             if (!result.IsSuccessStatusCode)
                 return false;
         }
