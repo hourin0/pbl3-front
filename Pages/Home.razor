@@ -35,16 +35,19 @@
             </tr>
         </thead>
         <tbody>
-            <!-- TODO: Data here -->
+            @foreach (var report in recent_reports) {
+                <tr>
+                <td>@report.Id</td>
+                <td>@report.Person.HoTen</td>
+                <td>@report.NgayLap</td>
+                <td>0</td> <!-- TODO: fill with actual data -->
+                </tr>
+            }
         </tbody>
     </table>
 </section>
 
 @code {
-    private int month_report_count = 0;
-    private int reported_vehicle_count = 0;
-    private int unpaid_report_count = 0;
-
     protected override async Task OnInitializedAsync()
     {
         month_report_count = await HomeService
@@ -55,6 +58,14 @@
 
         unpaid_report_count = await HomeService
             .払わないレポート数();
+
+        recent_reports = await HomeService
+            .最近のレポート();
     }
+
+    private int month_report_count = 0;
+    private int reported_vehicle_count = 0;
+    private int unpaid_report_count = 0;
+    private List<Models.Report> recent_reports = new();
 }
 

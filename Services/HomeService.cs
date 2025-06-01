@@ -24,6 +24,24 @@ public class HomeService {
         return unpaid.Count();
     }
 
+    public async Task<List<Models.Report>>
+        最近のレポート()
+    {
+        var reports = await _http.GetFromJsonAsync
+            <List<Models.Report>>
+            ("api/report");
+
+        if (reports == null)
+            return new();
+
+        var recent = reports
+            .OrderByDescending(e => e.NgayLap)
+            .Take(5)
+            .ToList();
+
+        return recent;
+    }
+
     public async Task<int> 今月のレポート数()
     {
         var reports = await _http.GetFromJsonAsync
