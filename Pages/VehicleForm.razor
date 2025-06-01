@@ -12,11 +12,12 @@
     <a href="/vehicles" class="btn">Quay lại danh sách</a>
 </header>
 
-<form class="vehicle-form" @onsubmit="HandleSubmit">    <div class="form-group">
+<form class="vehicle-form" @onsubmit="HandleSubmit">
+    <div class="form-group">
         <label for="licensePlate">Biển số xe:</label>
-        <input type="text" 
-               id="licensePlate" 
-               @bind="vehicle.Id" 
+        <input type="text"
+               id="licensePlate"
+               @bind="vehicle.Id"
                @bind:event="oninput"
                required
                placeholder="Ví dụ: 29A-123.45"/>
@@ -29,14 +30,14 @@
     <div class="form-group">
         <label for="ownerId">CCCD/CMND chủ xe:</label>
         <div class="search-container">
-            <input type="text" 
-                id="ownerId" 
-                @bind="vehicle.OwnerId" 
+            <input type="text"
+                id="ownerId"
+                @bind="vehicle.OwnerId"
                 @bind:event="oninput"
-                required 
+                required
                 @onblur="ValidateOwner"
                 placeholder="Nhập số CCCD/CMND của chủ xe"/>
-                
+
             @if (isValidatingOwner)
             {
                 <span class="validation-message">Đang kiểm tra...</span>
@@ -95,7 +96,8 @@
 
 @code {
     [Parameter]
-    public string? Id { get; set; }    private Models.Vehicle vehicle = new()
+    public string? Id { get; set; }
+    private Models.Vehicle vehicle = new()
     {
         Id = string.Empty,
         BrandId = 0,
@@ -112,9 +114,9 @@
     private string ownerName = string.Empty;
     private string originalId = string.Empty;
 
-    private bool isFormValid => !string.IsNullOrWhiteSpace(vehicle.Id) && 
-                               !string.IsNullOrWhiteSpace(vehicle.OwnerId) && 
-                               vehicle.BrandId > 0 && 
+    private bool isFormValid => !string.IsNullOrWhiteSpace(vehicle.Id) &&
+                               !string.IsNullOrWhiteSpace(vehicle.OwnerId) &&
+                               vehicle.BrandId > 0 &&
                                vehicle.TypeId > 0 &&
                                ownerValidated &&
                                !string.IsNullOrEmpty(ownerName);
@@ -154,7 +156,7 @@
 
         isValidatingOwner = true;
         ownerValidated = true;
-        
+
         try
         {
             var person = await PersonService.GetAsync(vehicle.OwnerId);
@@ -209,3 +211,4 @@
         }
     }
 }
+

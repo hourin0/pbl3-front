@@ -82,7 +82,7 @@ else {
         vehicles = await VehicleService.GetAsync();
         brands = await BrandService.GetAsync();
         types = await TypeService.GetAsync();
-        
+
         FilterVehicles();
     }
 
@@ -160,3 +160,4 @@ else {
     private bool showDeleteModal = false;
     private string vehicleToDeleteId = string.Empty;
 }
+

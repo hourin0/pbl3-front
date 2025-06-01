@@ -9,11 +9,12 @@
     <a href="/people" class="btn">Quay lại danh sách</a>
 </header>
 
-<form class="person-form" @onsubmit="HandleSubmit">    <div class="form-group">
+<form class="person-form" @onsubmit="HandleSubmit">
+    <div class="form-group">
         <label for="cccd">CCCD/CMND:</label>
-        <input type="text" 
-               id="cccd" 
-               @bind="person.CCCD" 
+        <input type="text"
+               id="cccd"
+               @bind="person.CCCD"
                @bind:event="oninput"
                required />
         @if (isEditing)
@@ -24,25 +25,25 @@
 
     <div class="form-group">
         <label for="name">Họ tên:</label>
-        <input type="text" 
-               id="name" 
-               @bind="person.HoTen" 
+        <input type="text"
+               id="name"
+               @bind="person.HoTen"
                required />
     </div>
 
     <div class="form-group">
         <label for="address">Địa chỉ:</label>
-        <input type="text" 
-               id="address" 
-               @bind="person.DiaChi" 
+        <input type="text"
+               id="address"
+               @bind="person.DiaChi"
                required />
     </div>
 
     <div class="form-group">
         <label for="phone">Số điện thoại:</label>
-        <input type="tel" 
-               id="phone" 
-               @bind="person.SDT" 
+        <input type="tel"
+               id="phone"
+               @bind="person.SDT"
                required
                placeholder="Nhập số điện thoại" />
     </div>
@@ -100,7 +101,7 @@
         try
         {
             bool success;
-            
+
             if (isEditing)
             {                success = await PersonService.UpdateAsync(person, originalCCCD);
                 if (success)

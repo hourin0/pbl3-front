@@ -28,10 +28,10 @@ public class PersonService {
     public async Task<Models.Person?> GetAsync(string id)
         => await _http.GetFromJsonAsync<Models.Person>($"api/person/{id}");
 
-    public async Task<PersonDetails?> GetDetailsAsync(string cccd)
+    public async Task<Models.PersonDetails?> GetDetailsAsync(string cccd)
     {
         try {
-            return await _http.GetFromJsonAsync<PersonDetails>($"api/search/person/details/{cccd}");
+            return await _http.GetFromJsonAsync<Models.PersonDetails>($"api/search/person/details/{cccd}");
         }
         catch {
             return null;
@@ -54,10 +54,10 @@ public class PersonService {
         try
         {
             // Nếu có originalCCCD và nó khác với CCCD hiện tại, sử dụng originalCCCD trong URL
-            string cccdForUrl = !string.IsNullOrEmpty(originalCCCD) && originalCCCD != person.CCCD 
-                ? originalCCCD 
+            string cccdForUrl = !string.IsNullOrEmpty(originalCCCD) && originalCCCD != person.CCCD
+                ? originalCCCD
                 : person.CCCD;
-                
+
             var response = await _http.PutAsJsonAsync($"api/person/{cccdForUrl}", person);
             return response.IsSuccessStatusCode;
         }
@@ -71,21 +71,5 @@ public class PersonService {
         => await _http.DeleteAsync($"api/person/{id}");
 
     private readonly HttpClient _http;
-
-    public class PersonDetails
-    {
-        public string CCCD { get; set; } = string.Empty;
-        public string HoTen { get; set; } = string.Empty;
-        public string DiaChi { get; set; } = string.Empty;
-        public string SDT { get; set; } = string.Empty;
-        public List<VehicleInfo> Vehicles { get; set; } = new();
-    }
-
-    public class VehicleInfo
-    {
-        public string Id { get; set; } = string.Empty;
-        public string? BrandName { get; set; }
-        public string? TypeName { get; set; }
-    }
 }
 
