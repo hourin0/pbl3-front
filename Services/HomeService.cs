@@ -23,7 +23,7 @@ public class HomeService {
         return this_month.Count();
     }
 
-    public async Task<int> 今月のレポートした乗り物数()
+    public async Task<int> レポートした乗り物数()
     {
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>
