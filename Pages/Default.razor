@@ -1,0 +1,69 @@
+@page "/default"
+@inject HomeService HomeService
+
+<header>
+    <h1> Tìm kiếm biên bản </h1>
+</header>
+
+<form>
+<div class="form-group">
+    <input type="text"
+        placeholder="Số căn cước"
+        required
+        @bind="personId"/>
+</div>
+
+<div class="form-group">
+    <input type="text"
+        placeholder="Biển số xe"
+        required
+        @bind="vehicleId"/>
+</div>
+
+<div class="form-actions">
+    <button type="button" @onclick="Search" class="btn">
+        Tìm kiếm
+    </button>
+</div>
+</form>
+
+@if (reports != null) {
+<section class="recent">
+    <h2>🔍 Biên bản phù hợp </h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Ngày</th>
+                <th>Tổng phạt</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var report in reports) {
+                <tr>
+                <td>@report.Id</td>
+                <td>@report.NgayLap</td>
+                <td>0</td> <!-- TODO: fill with actual data -->
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+}
+
+@code {
+    private async Task Search()
+    {
+        reports = await HomeService
+            .人と乗り物でレポートサーチ(
+            personId,
+            vehicleId
+        );
+    }
+
+    private string personId = String.Empty,
+        vehicleId = String.Empty;
+
+    private List<Models.Report>? reports;
+}
+

@@ -42,6 +42,27 @@ public class HomeService {
         return recent;
     }
 
+    public async Task<List<Models.Report>?>
+        人と乗り物でレポートサーチ(string person, string vehicle)
+    {
+        var reports = await _http.GetFromJsonAsync
+            <List<Models.Report>>
+            ("api/report");
+
+        if (reports == null)
+            return new();
+
+        var filtered = reports.Where(r =>
+            r.PersonId == person &&
+            r.VehicleId == vehicle)
+            .ToList();
+
+        if (!filtered.Any())
+            return null;
+
+        return filtered;
+    }
+
     public async Task<int> 今月のレポート数()
     {
         var reports = await _http.GetFromJsonAsync
