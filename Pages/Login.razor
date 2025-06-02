@@ -1,0 +1,93 @@
+@page "/login"
+@using Microsoft.JSInterop
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h2>👮‍♂️ Đăng nhập cán bộ</h2>
+            <p>Vui lòng đăng nhập để quản lý vi phạm</p>
+        </div>
+
+        <form class="login-form" @onsubmit="HandleLogin" @onsubmit:preventDefault="true">
+            <div class="form-group">
+                <label for="username">Tên đăng nhập:</label>
+                <input type="text" 
+                       id="username"
+                       @bind="username" 
+                       placeholder="Nhập tên đăng nhập"
+                       required />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu:</label>
+                <input type="password" 
+                       id="password"
+                       @bind="password" 
+                       placeholder="Nhập mật khẩu"
+                       required />
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="error-message">
+                    @errorMessage
+                </div>
+            }
+
+            <div class="form-actions">
+                <button type="submit" class="btn-login" disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span>Đang đăng nhập...</span>
+                    }
+                    else
+                    {
+                        <span>Đăng nhập</span>
+                    }
+                </button>
+                
+                <a href="/default" class="btn-back">Quay lại tìm kiếm</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string errorMessage = string.Empty;
+    private bool isLoading = false;
+
+    private async Task HandleLogin()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            // Xác thực đơn giản cho cán bộ
+            if (username == "canbo" && password == "123456")
+            {
+                // Lưu trạng thái đăng nhập
+                await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLoggedIn", "true");
+                await JSRuntime.InvokeVoidAsync("localStorage.setItem", "username", username);
+                
+                // Chuyển hướng đến trang quản lý
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                errorMessage = "Tên đăng nhập hoặc mật khẩu không đúng!";
+            }
+        }        catch
+        {
+            errorMessage = "Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
