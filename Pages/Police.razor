@@ -1,0 +1,132 @@
+@page "/police"
+@inject pbl3_front.AuthService AuthService
+@inject pbl3_front.PoliceService PoliceService
+@inject NavigationManager Navigation
+
+<pbl3_front.Components.AuthorizeView>
+    <ChildContent>
+        <PageTitle>Thông tin cán bộ</PageTitle>        <div class="police-info-container">
+            <header class="police-header">
+                <h1>👮‍♂️ Thông tin cán bộ</h1>
+            </header>
+
+            @if (isLoading)
+            {
+                <div class="loading-container">
+                    <div class="loading-spinner"></div>
+                    <p>Đang tải thông tin...</p>
+                </div>
+            }
+            else if (currentUser != null && policeInfo != null)
+            {
+                <div class="police-content">
+                    <!-- Thông tin cá nhân -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <h2>📋 Thông tin cá nhân</h2>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Mã cán bộ:</label>
+                                <span class="info-value">@policeInfo.Id</span>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Họ tên:</label>
+                                <span class="info-value">@currentUser.HoTen</span>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Cấp bậc:</label>
+                                <span class="info-value">@policeInfo.CapBac</span>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Số thẻ:</label>
+                                <span class="info-value">@policeInfo.SoThe</span>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Đơn vị:</label>
+                                <span class="info-value">@policeInfo.DonVi</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin phiên làm việc -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <h2>🔐 Thông tin phiên làm việc</h2>
+                        </div>
+                        <div class="session-info">
+                            <div class="session-item">
+                                <span class="session-label">Thời gian đăng nhập:</span>
+                                <span class="session-value">@currentUser.LoginTime.ToString("dd/MM/yyyy HH:mm:ss")</span>
+                            </div>
+                            <div class="session-item">
+                                <span class="session-label">Phiên hết hạn:</span>
+                                <span class="session-value">@currentUser.ExpirationTime.ToString("dd/MM/yyyy HH:mm:ss")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {                <div class="error-container">
+                    <h3>❌ Không thể tải thông tin cán bộ</h3>
+                    <p>Có thể do lỗi kết nối hoặc thông tin cán bộ không tồn tại trong hệ thống.</p>
+                    <button class="btn" @onclick="LoadPoliceInfo">🔄 Thử lại</button>
+                    <a href="/" class="btn btn-secondary" style="margin-left: 10px;">🏠 Về trang chủ</a>
+                </div>
+            }        </div>
+    </ChildContent>
+    <NotAuthorized>
+        <div class="error-container">
+            <h3>🚫 Không có quyền truy cập</h3>
+            <p>Bạn cần đăng nhập để xem thông tin này.</p>
+            <a href="/login" class="btn">Đăng nhập</a>
+        </div>
+    </NotAuthorized>
+</pbl3_front.Components.AuthorizeView>
+
+@code {
+    private Models.Police? policeInfo;
+    private Models.LoginResponse? currentUser;
+    
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentUser = await AuthService.GetCurrentUserAsync();
+        if (currentUser == null)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }        await LoadPoliceInfo();
+    }    private async Task LoadPoliceInfo()
+    {
+        isLoading = true;
+        StateHasChanged();
+        
+        try
+        {
+            if (string.IsNullOrEmpty(currentUser?.Id))
+            {
+                return;
+            }
+            
+            policeInfo = await PoliceService.GetPoliceByIdAsync(currentUser.Id);
+        }
+        catch (Exception ex)
+        {
+            // Log error silently or show user-friendly message
+            Console.WriteLine($"Error loading police info: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+}

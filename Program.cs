@@ -16,6 +16,7 @@ builder.Services.AddScoped<BrandService>();
 builder.Services.AddScoped<VehicleService>();
 builder.Services.AddScoped<HomeService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<PoliceService>();
 
 builder.Services.AddScoped(sp => new HttpClient {
     BaseAddress = new Uri("http://localhost:5081")

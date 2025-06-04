@@ -5,5 +5,8 @@ public class Police {
     required public string SoThe {get; set;}
     required public string DonVi {get; set;}
     required public string Pass {get; set;}
+    
+    // Optional Person relationship from backend
+    public Person? Person {get; set;}
 }
 
