@@ -49,18 +49,13 @@ public class AuthService
                 TokenKey
             );
 
-            var userInfoJson = await _jsRuntime.InvokeAsync<string>(
-                "localStorage.getItem",
-                UserInfoKey
-            );
+            var user = await GetCurrentUserAsync();
 
             if (string.IsNullOrEmpty(token)
-            || string.IsNullOrEmpty(userInfoJson))
+            || user == null)
                 return false;
 
-            var userInfo = JsonSerializer.Deserialize
-                <Models.LoginResponse>(userInfoJson);
-            if (userInfo == null || DateTime.Now > userInfo.ExpirationTime) {
+            if (SessionExpired(user)) {
                 await LogoutAsync();
                 return false;
             }
@@ -72,15 +67,25 @@ public class AuthService
         }
     }
 
+    public bool SessionExpired(Models.LoginResponse inf)
+        => DateTime.Now > inf.ExpirationTime;
+
     public async Task<Models.LoginResponse?> GetCurrentUserAsync()
     {
         try {
-            var userInfoJson = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", UserInfoKey);
+            var userInfoJson = await _jsRuntime
+                .InvokeAsync<string>(
+                    "localStorage.getItem",
+                    UserInfoKey
+                );
+
             if (string.IsNullOrEmpty(userInfoJson))
                 return null;
 
-            var userInfo = JsonSerializer.Deserialize<Models.LoginResponse>(userInfoJson);
-            if (userInfo == null || DateTime.Now > userInfo.ExpirationTime) {
+            var userInfo = JsonSerializer
+                .Deserialize<Models.LoginResponse>(userInfoJson);
+
+            if (userInfo == null || SessionExpired(userInfo)) {
                 await LogoutAsync();
                 return null;
             }
