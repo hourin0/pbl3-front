@@ -25,61 +25,69 @@ public class AuthService
 
             // Create a simple token (in real app, use proper JWT)
             var token = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{DateTime.Now.Ticks}"));
-
-            // Store in localStorage
-            await _jsRuntime.InvokeVoidAsync("localStorage.setItem", TokenKey, token);
-            await _jsRuntime.InvokeVoidAsync("localStorage.setItem", UserInfoKey, JsonSerializer.Serialize(userInfo));
-
+            await SetLocalStorage(token, userInfo);
             return true;
         }
 
         return false;
     }
 
+    public async Task SetLocalStorage(string token, Models.UserInfo user)
+    {
+        await _jsRuntime.InvokeVoidAsync("localStorage.setItem", TokenKey, token);
+        await _jsRuntime.InvokeVoidAsync("localStorage.setItem",
+            UserInfoKey,
+            JsonSerializer.Serialize(user)
+        );
+    }
+
     public async Task<bool> IsAuthenticatedAsync()
     {
-        try
-        {
-            var token = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", TokenKey);
-            var userInfoJson = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", UserInfoKey);
+        try {
+            var token = await _jsRuntime.InvokeAsync<string>(
+                "localStorage.getItem",
+                TokenKey
+            );
 
-            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(userInfoJson))
+            var userInfoJson = await _jsRuntime.InvokeAsync<string>(
+                "localStorage.getItem",
+                UserInfoKey
+            );
+
+            if (string.IsNullOrEmpty(token)
+            || string.IsNullOrEmpty(userInfoJson))
                 return false;
 
-            var userInfo = JsonSerializer.Deserialize<Models.UserInfo>(userInfoJson);
-            if (userInfo == null || DateTime.Now > userInfo.ExpirationTime)
-            {
+            var userInfo = JsonSerializer.Deserialize
+                <Models.UserInfo>(userInfoJson);
+            if (userInfo == null || DateTime.Now > userInfo.ExpirationTime) {
                 await LogoutAsync();
                 return false;
             }
 
             return true;
         }
-        catch
-        {
+        catch {
             return false;
         }
     }
 
     public async Task<Models.UserInfo?> GetCurrentUserAsync()
     {
-        try
-        {
+        try {
             var userInfoJson = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", UserInfoKey);
             if (string.IsNullOrEmpty(userInfoJson))
                 return null;
 
             var userInfo = JsonSerializer.Deserialize<Models.UserInfo>(userInfoJson);
-            if (userInfo == null || DateTime.Now > userInfo.ExpirationTime)
-            {
+            if (userInfo == null || DateTime.Now > userInfo.ExpirationTime) {
                 await LogoutAsync();
                 return null;
             }
 
             return userInfo;
         }
-        catch
-        {
+        catch {
             return null;
         }
     }
