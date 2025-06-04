@@ -3,7 +3,7 @@
 @inject pbl3_front.AuthService AuthService
 @inject NavigationManager Navigation
 
-<pbl3_front.Components.AuthorizeView RequireRole="Staff">
+<pbl3_front.Components.AuthorizeView>
     <ChildContent>
         <PageTitle>Quản lý vi phạm - Dashboard</PageTitle>
 
@@ -123,7 +123,7 @@
         Navigation.NavigateTo("/default");
     }
 
-    private pbl3_front.AuthService.UserInfo? currentUser;
+    private UserInfo? currentUser;
     private int month_report_count = 0;
     private int reported_vehicle_count = 0;
     private int unpaid_report_count = 0;

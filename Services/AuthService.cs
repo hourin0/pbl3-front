@@ -11,23 +11,14 @@ public class AuthService
         _jsRuntime = jsRuntime;
     }
 
-    public class UserInfo
-    {
-        public string Username { get; set; } = string.Empty;
-        public string Role { get; set; } = string.Empty;
-        public DateTime LoginTime { get; set; }
-        public DateTime ExpirationTime { get; set; }
-    }
-
     public async Task<bool> LoginAsync(string username, string password)
     {
         // Simple authentication for police officers
         if (username == "canbo" && password == "123456")
         {
-            var userInfo = new UserInfo
+            var userInfo = new Models.UserInfo
             {
                 Username = username,
-                Role = "Staff",
                 LoginTime = DateTime.Now,
                 ExpirationTime = DateTime.Now.AddHours(8) // 8 hour session
             };
@@ -55,7 +46,7 @@ public class AuthService
             if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(userInfoJson))
                 return false;
 
-            var userInfo = JsonSerializer.Deserialize<UserInfo>(userInfoJson);
+            var userInfo = JsonSerializer.Deserialize<Models.UserInfo>(userInfoJson);
             if (userInfo == null || DateTime.Now > userInfo.ExpirationTime)
             {
                 await LogoutAsync();
@@ -70,7 +61,7 @@ public class AuthService
         }
     }
 
-    public async Task<UserInfo?> GetCurrentUserAsync()
+    public async Task<Models.UserInfo?> GetCurrentUserAsync()
     {
         try
         {
@@ -78,7 +69,7 @@ public class AuthService
             if (string.IsNullOrEmpty(userInfoJson))
                 return null;
 
-            var userInfo = JsonSerializer.Deserialize<UserInfo>(userInfoJson);
+            var userInfo = JsonSerializer.Deserialize<Models.UserInfo>(userInfoJson);
             if (userInfo == null || DateTime.Now > userInfo.ExpirationTime)
             {
                 await LogoutAsync();
@@ -99,13 +90,8 @@ public class AuthService
         await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", UserInfoKey);
     }
 
-    public async Task<bool> HasRoleAsync(string role)
-    {
-        var user = await GetCurrentUserAsync();
-        return user?.Role == role;
-    }
-
     private readonly IJSRuntime _jsRuntime;
     private const string TokenKey = "auth_token";
     private const string UserInfoKey = "user_info";
 }
+

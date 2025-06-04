@@ -2,24 +2,18 @@
 @inject NavigationManager navigation
 
 @code {
-    private bool isAuthenticated = false;
-    private bool isLoading = true;
-
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? NotAuthorized { get; set; }
-    [Parameter] public string? RequireRole { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         isAuthenticated = await authService.IsAuthenticatedAsync();
-        
-        if (isAuthenticated && !string.IsNullOrEmpty(RequireRole))
-        {
-            isAuthenticated = await authService.HasRoleAsync(RequireRole);
-        }
-        
+
         isLoading = false;
     }
+
+    private bool isAuthenticated = false;
+    private bool isLoading = true;
 }
 
 @if (isLoading)
@@ -47,3 +41,4 @@ else
         </div>
     }
 }
+

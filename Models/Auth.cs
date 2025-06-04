@@ -18,3 +18,9 @@ public class LoginResponse {
     required public string DonVi { get; set; }
 };
 
+public class UserInfo {
+    public string Username { get; set; } = string.Empty;
+    public DateTime LoginTime { get; set; }
+    public DateTime ExpirationTime { get; set; }
+};
+
