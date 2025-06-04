@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Net.Http.Json;
 
 namespace pbl3_front;
@@ -5,6 +6,30 @@ public class HomeService {
     public HomeService(HttpClient http)
     {
         _http = http;
+    }
+
+    public async Task<Models.LoginResult> ログイン(string id, string pass)
+    {
+        Models.LoginRequest request = new() {
+            PoliceId = id,
+            Password = pass
+        };
+
+        var result = await _http.PostAsJsonAsync(
+            "api/auth/login",
+            request
+        );
+
+        if (result.IsSuccessStatusCode) {
+            var response = await result.Content
+                .ReadFromJsonAsync<Models.LoginResponse>();
+            // TODO: store info in localStorage
+            return Models.LoginResult.Success;
+        }
+        else if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            return Models.LoginResult.Failed;
+
+        return Models.LoginResult.UnErr;
     }
 
     public async Task<int> 払わないレポート数()

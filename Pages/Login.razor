@@ -13,18 +13,18 @@
         <form class="login-form" @onsubmit="HandleLogin" @onsubmit:preventDefault="true">
             <div class="form-group">
                 <label for="username">Tên đăng nhập:</label>
-                <input type="text" 
+                <input type="text"
                        id="username"
-                       @bind="username" 
+                       @bind="username"
                        placeholder="Nhập tên đăng nhập"
                        required />
             </div>
 
             <div class="form-group">
                 <label for="password">Mật khẩu:</label>
-                <input type="password" 
+                <input type="password"
                        id="password"
-                       @bind="password" 
+                       @bind="password"
                        placeholder="Nhập mật khẩu"
                        required />
             </div>
@@ -47,7 +47,7 @@
                         <span>Đăng nhập</span>
                     }
                 </button>
-                
+
                 <a href="/default" class="btn-back">Quay lại tìm kiếm</a>
             </div>
         </form>
@@ -73,7 +73,7 @@
                 // Lưu trạng thái đăng nhập
                 await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLoggedIn", "true");
                 await JSRuntime.InvokeVoidAsync("localStorage.setItem", "username", username);
-                
+
                 // Chuyển hướng đến trang quản lý
                 Navigation.NavigateTo("/");
             }
