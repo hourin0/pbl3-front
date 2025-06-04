@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Net.Http.Json;
+using System.Net;
 using Microsoft.JSInterop;
 using System.Text;
 using System.Text.Json;
@@ -6,30 +9,40 @@ namespace pbl3_front;
 
 public class AuthService
 {
-    public AuthService(IJSRuntime jsRuntime)
+    public AuthService(IJSRuntime jsRuntime, HttpClient http)
     {
         _jsRuntime = jsRuntime;
+        _http = http;
     }
 
-    public async Task<bool> LoginAsync(string username, string password)
+    public async Task<Models.LoginResult> LoginAsync(string id, string pass)
     {
-        // Simple authentication for police officers
-        if (username == "canbo" && password == "123456")
-        {
-            var userInfo = new Models.LoginResponse
-            {
-                HoTen = username,
-                LoginTime = DateTime.Now,
-                ExpirationTime = DateTime.Now.AddHours(8) // 8 hour session
-            };
+        var request = new Models.LoginRequest {
+            PoliceId = id,
+            Password = pass
+        };
 
-            // Create a simple token (in real app, use proper JWT)
-            var token = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{DateTime.Now.Ticks}"));
-            await SetLocalStorage(token, userInfo);
-            return true;
+        try {
+            var result = await _http.PostAsJsonAsync(
+                "api/auth/login",
+                request
+            );
+
+            if (!result.IsSuccessStatusCode)
+                return result.StatusCode == HttpStatusCode.Unauthorized
+                    ? Models.LoginResult.UnErr
+                    : Models.LoginResult.UnErr;
+
+            var response = await result.Content
+                .ReadFromJsonAsync<Models.LoginResponse>();
+            if (response == null)
+                return Models.LoginResult.UnErr;
+
+            await SetLocalStorage(response.Token, response);
+            return Models.LoginResult.Success;
+        } catch {
+            return Models.LoginResult.UnErr;
         }
-
-        return false;
     }
 
     public async Task SetLocalStorage(string token, Models.LoginResponse user)
@@ -104,6 +117,7 @@ public class AuthService
     }
 
     private readonly IJSRuntime _jsRuntime;
+    private readonly HttpClient _http;
     private const string TokenKey = "auth_token";
     private const string UserInfoKey = "user_info";
 }

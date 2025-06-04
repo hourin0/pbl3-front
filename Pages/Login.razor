@@ -62,7 +62,8 @@
         try
         {
             // Sử dụng AuthService để đăng nhập
-            bool loginSuccess = await AuthService.LoginAsync(username, password);
+            bool loginSuccess = await
+                AuthService.LoginAsync(username, password) == LoginResult.Success;
 
             if (loginSuccess)
             {

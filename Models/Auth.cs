@@ -12,6 +12,7 @@ public class LoginRequest {
 };
 
 public class LoginResponse {
+    public string Token {get; set;} = String.Empty;
     public string Id {get; set;} = String.Empty;
     public string HoTen {get; set;} = String.Empty;
     public string CapBac {get; set;} = String.Empty;
