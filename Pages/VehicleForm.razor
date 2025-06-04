@@ -9,7 +9,7 @@
 
 <header>
     <h1>@(isEditing ? "Sửa Thông Tin Phương Tiện" : "Thêm Phương Tiện Mới")</h1>
-    <a href="/vehicles" class="btn">Quay lại danh sách</a>
+    <a href="/vehicles" class="btn btn-secondary">Quay lại danh sách</a>
 </header>
 
 <form class="vehicle-form" @onsubmit="HandleSubmit">
@@ -79,10 +79,8 @@
                 }
             }
         </select>
-    </div>
-
-    <div class="form-actions">
-        <button type="submit" class="btn" disabled="@(!isFormValid)">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
+    </div>    <div class="form-actions">
+        <button type="submit" class="btn submit-btn" disabled="@(!isFormValid)">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
         <a href="/vehicles" class="btn cancel-btn">Hủy</a>
     </div>
 </form>

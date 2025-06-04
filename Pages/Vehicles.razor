@@ -14,9 +14,7 @@
             id="searchInput"
             @bind="searchTerm"
             @onkeydown="HandleReturn"
-            @bind:event="oninput" />
-
-        <button class="btn create-btn" @onclick="CreateVehicle">
+            @bind:event="oninput" />        <button class="btn btn-success" @onclick="CreateVehicle">
             + Thêm phương tiện
         </button>
     </div>
@@ -68,10 +66,9 @@ else {
         </div>
         <div class="modal-body">
             <p>Bạn có chắc chắn muốn xóa phương tiện có biển số <strong>@vehicleToDeleteId</strong>?</p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn" @onclick="CancelDelete">Hủy</button>
-            <button class="btn delete-btn" @onclick="ConfirmDelete">Xóa</button>
+        </div>        <div class="modal-footer">
+            <button class="btn btn-secondary" @onclick="CancelDelete">Hủy</button>
+            <button class="btn btn-danger" @onclick="ConfirmDelete">Xóa</button>
         </div>
     </div>
 }

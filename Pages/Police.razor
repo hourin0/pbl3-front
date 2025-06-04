@@ -75,8 +75,7 @@
             else
             {                <div class="error-container">
                     <h3>❌ Không thể tải thông tin cán bộ</h3>
-                    <p>Có thể do lỗi kết nối hoặc thông tin cán bộ không tồn tại trong hệ thống.</p>
-                    <button class="btn" @onclick="LoadPoliceInfo">🔄 Thử lại</button>
+                    <p>Có thể do lỗi kết nối hoặc thông tin cán bộ không tồn tại trong hệ thống.</p>                    <button class="btn btn-primary" @onclick="LoadPoliceInfo">🔄 Thử lại</button>
                     <a href="/" class="btn btn-secondary" style="margin-left: 10px;">🏠 Về trang chủ</a>
                 </div>
             }        </div>
@@ -85,7 +84,7 @@
         <div class="error-container">
             <h3>🚫 Không có quyền truy cập</h3>
             <p>Bạn cần đăng nhập để xem thông tin này.</p>
-            <a href="/login" class="btn">Đăng nhập</a>
+            <a href="/login" class="btn btn-primary">Đăng nhập</a>
         </div>
     </NotAuthorized>
 </pbl3_front.Components.AuthorizeView>

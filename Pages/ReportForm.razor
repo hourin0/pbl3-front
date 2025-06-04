@@ -12,7 +12,7 @@
 
 <header>
     <h1>@(isEditing ? "Sửa Biên bản Vi phạm" : "Tạo Biên bản Vi phạm Mới")</h1>
-    <a href="/reports/" class="btn">Quay lại danh sách</a>
+    <a href="/reports/" class="btn btn-secondary">Quay lại danh sách</a>
 </header>
 
 @if (showNotification)
@@ -39,7 +39,7 @@
                 </div>
             </div>
             <div class="notification-footer">
-                <button class="btn" @onclick="CloseNotification">Đóng</button>
+                <button class="btn btn-secondary" @onclick="CloseNotification">Đóng</button>
             </div>
         </div>
     </div>
@@ -211,7 +211,7 @@
 </div>
 
 <div class="form-actions">
-    <button type="button" @onclick="HandleSubmit" class="btn">@(isEditing ? "Cập nhật" : "Lưu Biên bản")</button>
+    <button type="button" @onclick="HandleSubmit" class="btn btn-success">@(isEditing ? "Cập nhật" : "Lưu Biên bản")</button>
     <a href="/reports" class="btn cancel-btn">Hủy</a>
 </div>
 </form>
