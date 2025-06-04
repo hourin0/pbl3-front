@@ -91,6 +91,58 @@ public class HomeService {
         var vehicles = reports.GroupBy(r => r.VehicleId);
 
         return vehicles.Count();
+    }    public async Task<List<Models.Report>?>
+        SearchReportsByCCCDOrLicense(string? cccd, string? license)
+    {
+        try
+        {
+            var allReports = new List<Models.Report>();
+
+            // Nếu cả hai đều được cung cấp
+            if (!string.IsNullOrWhiteSpace(cccd) && !string.IsNullOrWhiteSpace(license))
+            {
+                // Lấy tất cả reports và lọc theo cả PersonId và VehicleId
+                var reports = await _http.GetFromJsonAsync<List<Models.Report>>("api/report");
+                if (reports != null)
+                {
+                    allReports = reports
+                        .Where(r => r.PersonId != null && r.PersonId.Equals(cccd.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                                   r.VehicleId != null && r.VehicleId.Equals(license.Trim(), StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                }
+            }
+            // Nếu chỉ có CCCD
+            else if (!string.IsNullOrWhiteSpace(cccd))
+            {
+                var reportsByCccd = await _http.GetFromJsonAsync<List<Models.Report>>($"api/report/person/{cccd.Trim()}");
+                if (reportsByCccd != null)
+                {
+                    allReports = reportsByCccd;
+                }
+            }
+            // Nếu chỉ có biển số xe
+            else if (!string.IsNullOrWhiteSpace(license))
+            {
+                var reports = await _http.GetFromJsonAsync<List<Models.Report>>("api/report");
+                if (reports != null)
+                {
+                    allReports = reports
+                        .Where(r => r.VehicleId != null && r.VehicleId.Equals(license.Trim(), StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                }
+            }
+
+            // Sắp xếp theo ngày lập giảm dần
+            return allReports
+                .OrderByDescending(r => r.NgayLap)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            // Log lỗi trong development
+            Console.WriteLine($"Search error: {ex.Message}");
+            return new List<Models.Report>();
+        }
     }
 
     private readonly HttpClient _http;

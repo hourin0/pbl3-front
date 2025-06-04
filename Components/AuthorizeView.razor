@@ -1,0 +1,49 @@
+@inject pbl3_front.AuthService authService
+@inject NavigationManager navigation
+
+@code {
+    private bool isAuthenticated = false;
+    private bool isLoading = true;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? NotAuthorized { get; set; }
+    [Parameter] public string? RequireRole { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        isAuthenticated = await authService.IsAuthenticatedAsync();
+        
+        if (isAuthenticated && !string.IsNullOrEmpty(RequireRole))
+        {
+            isAuthenticated = await authService.HasRoleAsync(RequireRole);
+        }
+        
+        isLoading = false;
+    }
+}
+
+@if (isLoading)
+{
+    <div class="loading">
+        <p>Đang kiểm tra quyền truy cập...</p>
+    </div>
+}
+else if (isAuthenticated)
+{
+    @ChildContent
+}
+else
+{
+    @if (NotAuthorized != null)
+    {
+        @NotAuthorized
+    }
+    else
+    {
+        <div class="unauthorized">
+            <h3>Truy cập bị từ chối</h3>
+            <p>Bạn cần đăng nhập để truy cập trang này.</p>
+            <a href="/login" class="btn">Đăng nhập</a>
+        </div>
+    }
+}
