@@ -16,9 +16,9 @@ public class AuthService
         // Simple authentication for police officers
         if (username == "canbo" && password == "123456")
         {
-            var userInfo = new Models.UserInfo
+            var userInfo = new Models.LoginResponse
             {
-                Username = username,
+                HoTen = username,
                 LoginTime = DateTime.Now,
                 ExpirationTime = DateTime.Now.AddHours(8) // 8 hour session
             };
@@ -32,7 +32,7 @@ public class AuthService
         return false;
     }
 
-    public async Task SetLocalStorage(string token, Models.UserInfo user)
+    public async Task SetLocalStorage(string token, Models.LoginResponse user)
     {
         await _jsRuntime.InvokeVoidAsync("localStorage.setItem", TokenKey, token);
         await _jsRuntime.InvokeVoidAsync("localStorage.setItem",
@@ -59,7 +59,7 @@ public class AuthService
                 return false;
 
             var userInfo = JsonSerializer.Deserialize
-                <Models.UserInfo>(userInfoJson);
+                <Models.LoginResponse>(userInfoJson);
             if (userInfo == null || DateTime.Now > userInfo.ExpirationTime) {
                 await LogoutAsync();
                 return false;
@@ -72,14 +72,14 @@ public class AuthService
         }
     }
 
-    public async Task<Models.UserInfo?> GetCurrentUserAsync()
+    public async Task<Models.LoginResponse?> GetCurrentUserAsync()
     {
         try {
             var userInfoJson = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", UserInfoKey);
             if (string.IsNullOrEmpty(userInfoJson))
                 return null;
 
-            var userInfo = JsonSerializer.Deserialize<Models.UserInfo>(userInfoJson);
+            var userInfo = JsonSerializer.Deserialize<Models.LoginResponse>(userInfoJson);
             if (userInfo == null || DateTime.Now > userInfo.ExpirationTime) {
                 await LogoutAsync();
                 return null;

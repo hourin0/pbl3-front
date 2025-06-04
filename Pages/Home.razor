@@ -13,7 +13,7 @@
                 <div class="user-info">
                     @if (currentUser != null)
                     {
-                        <p>Xin chào, <strong>@currentUser.Username</strong> | Đăng nhập lúc: @currentUser.LoginTime.ToString("dd/MM/yyyy HH:mm")</p>
+                        <p>Xin chào, <strong>@currentUser.HoTen</strong> | Đăng nhập lúc: @currentUser.LoginTime.ToString("dd/MM/yyyy HH:mm")</p>
                     }
                     <button class="btn-logout" @onclick="HandleLogout">🚪 Đăng xuất</button>
                 </div>
@@ -123,7 +123,7 @@
         Navigation.NavigateTo("/default");
     }
 
-    private UserInfo? currentUser;
+    private LoginResponse? currentUser;
     private int month_report_count = 0;
     private int reported_vehicle_count = 0;
     private int unpaid_report_count = 0;
