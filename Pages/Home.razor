@@ -101,22 +101,20 @@
 </pbl3_front.Components.AuthorizeView>
 
 @code {
-    private pbl3_front.AuthService.UserInfo? currentUser;
-    private int month_report_count = 0;
-    private int reported_vehicle_count = 0;
-    private int unpaid_report_count = 0;
-    private List<Models.Report> recent_reports = new();
-
     protected override async Task OnInitializedAsync()
     {
         // Lấy thông tin user hiện tại
         currentUser = await AuthService.GetCurrentUserAsync();
 
         // Lấy dữ liệu thống kê
-        month_report_count = await HomeService.今月のレポート数();
-        reported_vehicle_count = await HomeService.レポートした乗り物数();
-        unpaid_report_count = await HomeService.払わないレポート数();
-        recent_reports = await HomeService.最近のレポート();
+        month_report_count = await HomeService
+            .今月のレポート数();
+        reported_vehicle_count = await HomeService
+            .レポートした乗り物数();
+        unpaid_report_count = await HomeService
+            .払わないレポート数();
+        recent_reports = await HomeService
+            .最近のレポート();
     }
 
     private async Task HandleLogout()
@@ -124,5 +122,11 @@
         await AuthService.LogoutAsync();
         Navigation.NavigateTo("/default");
     }
+
+    private pbl3_front.AuthService.UserInfo? currentUser;
+    private int month_report_count = 0;
+    private int reported_vehicle_count = 0;
+    private int unpaid_report_count = 0;
+    private List<Models.Report> recent_reports = new();
 }
 

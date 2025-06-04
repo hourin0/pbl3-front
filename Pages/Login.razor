@@ -54,10 +54,7 @@
 </div>
 
 @code {
-    private string username = string.Empty;
-    private string password = string.Empty;
-    private string errorMessage = string.Empty;
-    private bool isLoading = false;    private async Task HandleLogin()
+    private async Task HandleLogin()
     {
         isLoading = true;
         errorMessage = string.Empty;
@@ -86,4 +83,10 @@
             isLoading = false;
         }
     }
+
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string errorMessage = string.Empty;
+    private bool isLoading = false;
 }
+

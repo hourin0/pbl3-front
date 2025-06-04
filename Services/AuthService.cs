@@ -6,10 +6,6 @@ namespace pbl3_front;
 
 public class AuthService
 {
-    private readonly IJSRuntime _jsRuntime;
-    private const string TokenKey = "auth_token";
-    private const string UserInfoKey = "user_info";
-
     public AuthService(IJSRuntime jsRuntime)
     {
         _jsRuntime = jsRuntime;
@@ -38,11 +34,11 @@ public class AuthService
 
             // Create a simple token (in real app, use proper JWT)
             var token = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{DateTime.Now.Ticks}"));
-            
+
             // Store in localStorage
             await _jsRuntime.InvokeVoidAsync("localStorage.setItem", TokenKey, token);
             await _jsRuntime.InvokeVoidAsync("localStorage.setItem", UserInfoKey, JsonSerializer.Serialize(userInfo));
-            
+
             return true;
         }
 
@@ -55,7 +51,7 @@ public class AuthService
         {
             var token = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", TokenKey);
             var userInfoJson = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", UserInfoKey);
-            
+
             if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(userInfoJson))
                 return false;
 
@@ -108,4 +104,8 @@ public class AuthService
         var user = await GetCurrentUserAsync();
         return user?.Role == role;
     }
+
+    private readonly IJSRuntime _jsRuntime;
+    private const string TokenKey = "auth_token";
+    private const string UserInfoKey = "user_info";
 }

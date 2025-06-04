@@ -116,7 +116,9 @@ public class HomeService {
         var vehicles = reports.GroupBy(r => r.VehicleId);
 
         return vehicles.Count();
-    }    public async Task<List<Models.Report>?>
+    }
+
+    public async Task<List<Models.Report>?>
         SearchReportsByCCCDOrLicense(string? cccd, string? license)
     {
         try

@@ -41,33 +41,35 @@
 @if (reports != null && reports.Any()) {
 <section class="recent">
     <h2>🔍 Biên bản phù hợp </h2>
-    <table>        <thead>
-            <tr>
-                <th>Mã BB</th>
-                <th>Người vi phạm</th>
-                <th>Biển số xe</th>
-                <th>Ngày lập</th>
-                <th>Địa điểm</th>
-                <th>Tiền phạt</th>
-                <th>Trạng thái</th>
-            </tr>
-        </thead>
-        <tbody>            @foreach (var report in reports) {
-                <tr>
-                <td>@report.Id</td>
-                <td>@(report.Person?.HoTen ?? report.PersonId)</td>
-                <td>@report.VehicleId</td>
-                <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
-                <td>@report.DiaDiem</td>
-                <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
-                <td>
-                    <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
-                        @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
-                    </span>
-                </td>
-                </tr>
-            }
-        </tbody>
+    <table>
+    <thead>
+        <tr>
+            <th>Mã BB</th>
+            <th>Người vi phạm</th>
+            <th>Biển số xe</th>
+            <th>Ngày lập</th>
+            <th>Địa điểm</th>
+            <th>Tiền phạt</th>
+            <th>Trạng thái</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var report in reports) {
+        <tr>
+        <td>@report.Id</td>
+        <td>@(report.Person?.HoTen ?? report.PersonId)</td>
+        <td>@report.VehicleId</td>
+        <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+        <td>@report.DiaDiem</td>
+        <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
+        <td>
+            <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+            </span>
+        </td>
+        </tr>
+    }
+    </tbody>
     </table>
 </section>
 }
@@ -83,7 +85,7 @@ else if (searchPerformed && (reports == null || !reports.Any()))
     {
         searchPerformed = true;
         errorMessage = string.Empty;
-        
+
         // Kiểm tra xem có ít nhất một trường được nhập
         if (!CanSearch)
         {
@@ -97,7 +99,7 @@ else if (searchPerformed && (reports == null || !reports.Any()))
             // Trim whitespace từ input
             var cccd = string.IsNullOrWhiteSpace(personId) ? null : personId.Trim();
             var license = string.IsNullOrWhiteSpace(vehicleId) ? null : vehicleId.Trim();
-            
+
             // Sử dụng phương thức tìm kiếm mới
             reports = await homeService.SearchReportsByCCCDOrLicense(cccd, license);
             if (reports == null)
@@ -119,7 +121,7 @@ else if (searchPerformed && (reports == null || !reports.Any()))
     private bool searchPerformed = false;
     private string errorMessage = string.Empty;
     private List<pbl3_front.Models.Report>? reports;
-    
+
     // Thuộc tính để kiểm tra xem có thể tìm kiếm không (ít nhất một trường được nhập)
     private bool CanSearch => !string.IsNullOrWhiteSpace(personId) || !string.IsNullOrWhiteSpace(vehicleId);
 }
