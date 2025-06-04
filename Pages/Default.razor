@@ -11,42 +11,60 @@
 
 <form @onsubmit="Search" @onsubmit:preventDefault="true">
 <div class="form-group">
+    <label>Số CCCD/CMND (không bắt buộc):</label>
     <input type="text"
-        placeholder="Số căn cước"
-        required
+        placeholder="Nhập số CCCD/CMND để tìm kiếm"
         @bind="personId"/>
 </div>
 
 <div class="form-group">
+    <label>Biển số xe (không bắt buộc):</label>
     <input type="text"
-        placeholder="Biển số xe"
-        required
+        placeholder="Nhập biển số xe để tìm kiếm"
         @bind="vehicleId"/>
 </div>
 
 <div class="form-actions">
-    <button type="submit" class="btn">
+    <button type="submit" class="btn" disabled="@(!CanSearch)">
         Tìm kiếm
     </button>
 </div>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="error-message">
+        @errorMessage
+    </div>
+}
 </form>
 
 @if (reports != null && reports.Any()) {
 <section class="recent">
     <h2>🔍 Biên bản phù hợp </h2>
-    <table>
-        <thead>
+    <table>        <thead>
             <tr>
-                <th>Mã</th>
-                <th>Ngày</th>
+                <th>Mã BB</th>
+                <th>Người vi phạm</th>
+                <th>Biển số xe</th>
+                <th>Ngày lập</th>
+                <th>Địa điểm</th>
+                <th>Tiền phạt</th>
                 <th>Trạng thái</th>
             </tr>
         </thead>
-        <tbody>
-            @foreach (var report in reports) {                <tr>
+        <tbody>            @foreach (var report in reports) {
+                <tr>
                 <td>@report.Id</td>
+                <td>@(report.Person?.HoTen ?? report.PersonId)</td>
+                <td>@report.VehicleId</td>
                 <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
-                <td>@(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "Đã nộp phạt" : "Chưa nộp phạt")</td>
+                <td>@report.DiaDiem</td>
+                <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
+                <td>
+                    <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                        @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+                    </span>
+                </td>
                 </tr>
             }
         </tbody>
@@ -64,29 +82,44 @@ else if (searchPerformed && (reports == null || !reports.Any()))
     private async Task Search()
     {
         searchPerformed = true;
+        errorMessage = string.Empty;
         
-        if (string.IsNullOrWhiteSpace(personId) || string.IsNullOrWhiteSpace(vehicleId))
+        // Kiểm tra xem có ít nhất một trường được nhập
+        if (!CanSearch)
         {
+            errorMessage = "Vui lòng nhập ít nhất một thông tin để tìm kiếm (CCCD/CMND hoặc biển số xe).";
             reports = new List<pbl3_front.Models.Report>();
             return;
         }
 
         try
         {
-            reports = await homeService.人と乗り物でレポートサーチ(personId, vehicleId);
+            // Trim whitespace từ input
+            var cccd = string.IsNullOrWhiteSpace(personId) ? null : personId.Trim();
+            var license = string.IsNullOrWhiteSpace(vehicleId) ? null : vehicleId.Trim();
+            
+            // Sử dụng phương thức tìm kiếm mới
+            reports = await homeService.SearchReportsByCCCDOrLicense(cccd, license);
             if (reports == null)
             {
                 reports = new List<pbl3_front.Models.Report>();
             }
         }
-        catch
+        catch (Exception ex)
         {
+            errorMessage = "Có lỗi xảy ra khi tìm kiếm. Vui lòng thử lại sau.";
             reports = new List<pbl3_front.Models.Report>();
+            // Log lỗi trong development
+            Console.WriteLine($"Search error: {ex.Message}");
         }
     }
 
     private string personId = string.Empty;
     private string vehicleId = string.Empty;
     private bool searchPerformed = false;
+    private string errorMessage = string.Empty;
     private List<pbl3_front.Models.Report>? reports;
+    
+    // Thuộc tính để kiểm tra xem có thể tìm kiếm không (ít nhất một trường được nhập)
+    private bool CanSearch => !string.IsNullOrWhiteSpace(personId) || !string.IsNullOrWhiteSpace(vehicleId);
 }

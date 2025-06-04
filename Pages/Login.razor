@@ -1,7 +1,6 @@
 @page "/login"
-@using Microsoft.JSInterop
 @inject NavigationManager Navigation
-@inject IJSRuntime JSRuntime
+@inject pbl3_front.AuthService AuthService
 
 <div class="login-container">
     <div class="login-card">
@@ -58,22 +57,18 @@
     private string username = string.Empty;
     private string password = string.Empty;
     private string errorMessage = string.Empty;
-    private bool isLoading = false;
-
-    private async Task HandleLogin()
+    private bool isLoading = false;    private async Task HandleLogin()
     {
         isLoading = true;
         errorMessage = string.Empty;
 
         try
         {
-            // Xác thực đơn giản cho cán bộ
-            if (username == "canbo" && password == "123456")
-            {
-                // Lưu trạng thái đăng nhập
-                await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLoggedIn", "true");
-                await JSRuntime.InvokeVoidAsync("localStorage.setItem", "username", username);
+            // Sử dụng AuthService để đăng nhập
+            bool loginSuccess = await AuthService.LoginAsync(username, password);
 
+            if (loginSuccess)
+            {
                 // Chuyển hướng đến trang quản lý
                 Navigation.NavigateTo("/");
             }
@@ -81,7 +76,8 @@
             {
                 errorMessage = "Tên đăng nhập hoặc mật khẩu không đúng!";
             }
-        }        catch
+        }
+        catch
         {
             errorMessage = "Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại.";
         }

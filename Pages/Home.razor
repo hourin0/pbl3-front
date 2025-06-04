@@ -1,71 +1,128 @@
 ﻿@page "/"
 @inject HomeService HomeService
+@inject pbl3_front.AuthService AuthService
+@inject NavigationManager Navigation
 
-<PageTitle>Home</PageTitle>
+<pbl3_front.Components.AuthorizeView RequireRole="Staff">
+    <ChildContent>
+        <PageTitle>Quản lý vi phạm - Dashboard</PageTitle>
 
-<header>
-    <h1>Xin chào, Cán bộ!</h1>
-    <input type="text" placeholder="Tìm kiếm nhanh..." />
-</header>
+        <header class="dashboard-header">
+            <div class="welcome-section">
+                <h1>🏛️ Hệ thống quản lý vi phạm giao thông</h1>
+                <div class="user-info">
+                    @if (currentUser != null)
+                    {
+                        <p>Xin chào, <strong>@currentUser.Username</strong> | Đăng nhập lúc: @currentUser.LoginTime.ToString("dd/MM/yyyy HH:mm")</p>
+                    }
+                    <button class="btn-logout" @onclick="HandleLogout">🚪 Đăng xuất</button>
+                </div>
+            </div>
+        </header>
 
-<section class="stats">
-    <div class="card">
-        <h2>📄 @month_report_count </h2>
-        <p>Biên bản tháng này</p>
-    </div>
-    <div class="card">
-        <h2>🚗 @reported_vehicle_count </h2>
-        <p>Phương tiện đang xử lí</p>
-    </div>
-    <div class="card">
-        <h2>👤 @unpaid_report_count </h2>
-        <p>Biên bản chưa xử lý</p>
-    </div>
-</section>
+        <section class="navigation-cards">
+            <div class="nav-card">
+                <h3>📋 Quản lý biên bản</h3>
+                <p>Xem, thêm, sửa biên bản vi phạm</p>
+                <a href="/reports" class="btn">Truy cập</a>
+            </div>
+            <div class="nav-card">
+                <h3>👥 Quản lý người dân</h3>
+                <p>Thông tin cá nhân và phương tiện</p>
+                <a href="/people" class="btn">Truy cập</a>
+            </div>
+            <div class="nav-card">
+                <h3>🚗 Quản lý phương tiện</h3>
+                <p>Đăng ký và thông tin xe</p>
+                <a href="/vehicles" class="btn">Truy cập</a>
+            </div>
+            <div class="nav-card">
+                <h3>⚖️ Quản lý vi phạm</h3>
+                <p>Danh mục các lỗi vi phạm</p>
+                <a href="/Violations" class="btn">Truy cập</a>
+            </div>
+        </section>
 
-<section class="recent">
-    <h2>🔍 Biên bản gần đây</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Mã</th>
-                <th>Người vi phạm</th>
-                <th>Ngày</th>
-                <th>Tổng phạt</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var report in recent_reports) {
-                <tr>
-                <td>@report.Id</td>
-                <td>@report.Person.HoTen</td>
-                <td>@report.NgayLap</td>
-                <td>0</td> <!-- TODO: fill with actual data -->
-                </tr>
-            }
-        </tbody>
-    </table>
-</section>
+        <section class="stats">
+            <div class="card">
+                <h2>📄 @month_report_count </h2>
+                <p>Biên bản tháng này</p>
+            </div>
+            <div class="card">
+                <h2>🚗 @reported_vehicle_count </h2>
+                <p>Phương tiện vi phạm</p>
+            </div>
+            <div class="card">
+                <h2>⏳ @unpaid_report_count </h2>
+                <p>Biên bản chưa nộp phạt</p>
+            </div>
+        </section>
+
+        <section class="recent">
+            <h2>🔍 Biên bản gần đây</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã BB</th>
+                        <th>Người vi phạm</th>
+                        <th>Ngày lập</th>
+                        <th>Tổng phạt</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in recent_reports) {
+                        <tr>
+                        <td>@report.Id</td>
+                        <td>@(report.Person?.HoTen ?? "N/A")</td>
+                        <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+                        <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
+                        <td>
+                            <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                                @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+                            </span>
+                        </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </ChildContent>
+    <NotAuthorized>
+        <div class="unauthorized">
+            <h3>⛔ Truy cập bị từ chối</h3>
+            <p>Bạn cần đăng nhập với tài khoản cán bộ để truy cập trang quản lý.</p>
+            <div class="auth-actions">
+                <a href="/login" class="btn">🔑 Đăng nhập cán bộ</a>
+                <a href="/default" class="btn btn-secondary">🔍 Tìm kiếm công khai</a>
+            </div>
+        </div>
+    </NotAuthorized>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
-    protected override async Task OnInitializedAsync()
-    {
-        month_report_count = await HomeService
-            .今月のレポート数();
-
-        reported_vehicle_count = await HomeService
-            .レポートした乗り物数();
-
-        unpaid_report_count = await HomeService
-            .払わないレポート数();
-
-        recent_reports = await HomeService
-            .最近のレポート();
-    }
-
+    private pbl3_front.AuthService.UserInfo? currentUser;
     private int month_report_count = 0;
     private int reported_vehicle_count = 0;
     private int unpaid_report_count = 0;
     private List<Models.Report> recent_reports = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Lấy thông tin user hiện tại
+        currentUser = await AuthService.GetCurrentUserAsync();
+
+        // Lấy dữ liệu thống kê
+        month_report_count = await HomeService.今月のレポート数();
+        reported_vehicle_count = await HomeService.レポートした乗り物数();
+        unpaid_report_count = await HomeService.払わないレポート数();
+        recent_reports = await HomeService.最近のレポート();
+    }
+
+    private async Task HandleLogout()
+    {
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("/default");
+    }
 }
 
