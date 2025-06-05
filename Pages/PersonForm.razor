@@ -51,7 +51,9 @@
     </div>
 
     <div class="form-actions">
-        <button type="submit" class="btn">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
+        <button type="submit" class="btn submit-btn">
+            @(isEditing ? "Cập nhật" : "Thêm mới")
+        </button>
         <button @onclick="GoBack" class="btn cancel-btn">
             Hủy
         </button>
