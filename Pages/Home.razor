@@ -3,7 +3,7 @@
 @inject pbl3_front.AuthService AuthService
 @inject NavigationManager Navigation
 
-<pbl3_front.Components.AuthorizeView>
+<pbl3_front.Components.AuthorizeView RedirectToLogin=false>
     <ChildContent>
         <PageTitle>Quản lý vi phạm - Dashboard</PageTitle>
 
@@ -88,12 +88,6 @@
             </table>
         </section>
     </ChildContent>
-    <NotAuthorized>
-        <div class="unauthorized">
-            <h3>⛔ Truy cập bị từ chối</h3>
-            <p>Bạn cần đăng nhập với tài khoản cán bộ để truy cập trang quản lý.</p>
-        </div>
-    </NotAuthorized>
 </pbl3_front.Components.AuthorizeView>
 
 @code {

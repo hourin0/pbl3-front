@@ -1,16 +1,28 @@
 @inject pbl3_front.AuthService authService
-@inject NavigationManager navigation
+@inject NavigationManager Nav
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public RenderFragment? NotAuthorized { get; set; }
+    [Parameter] public bool RedirectToLogin {get; set;} = true;
 
     protected override async Task OnInitializedAsync()
     {
         isAuthenticated = await authService.IsAuthenticatedAsync();
-
         isLoading = false;
+
+        if (!isAuthenticated) {
+            if (RedirectToLogin)
+                GoToLogin();
+            else
+                GoToDefault();
+        }
     }
+
+    protected void GoToDefault()
+        => Nav.NavigateTo("/default");
+
+    protected void GoToLogin()
+        => Nav.NavigateTo("/login");
 
     private bool isAuthenticated = false;
     private bool isLoading = true;
@@ -25,20 +37,5 @@
 else if (isAuthenticated)
 {
     @ChildContent
-}
-else
-{
-    @if (NotAuthorized != null)
-    {
-        @NotAuthorized
-    }
-    else
-    {
-        <div class="unauthorized">
-            <h3>Truy cập bị từ chối</h3>
-            <p>Bạn cần đăng nhập để truy cập trang này.</p>
-            <a href="/login" class="btn">Đăng nhập</a>
-        </div>
-    }
 }
 

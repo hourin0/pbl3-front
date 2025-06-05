@@ -3,9 +3,10 @@
 @inject pbl3_front.PoliceService PoliceService
 @inject NavigationManager Navigation
 
-<pbl3_front.Components.AuthorizeView>
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
     <ChildContent>
-        <PageTitle>Thông tin cán bộ</PageTitle>        <div class="police-info-container">
+        <PageTitle>Thông tin cán bộ</PageTitle>
+        <div class="police-info-container">
             <header class="police-header">
                 <h1>👮‍♂️ Thông tin cán bộ</h1>
             </header>
@@ -81,19 +82,12 @@
                 </div>
             }        </div>
     </ChildContent>
-    <NotAuthorized>
-        <div class="error-container">
-            <h3>🚫 Không có quyền truy cập</h3>
-            <p>Bạn cần đăng nhập để xem thông tin này.</p>
-            <a href="/login" class="btn">Đăng nhập</a>
-        </div>
-    </NotAuthorized>
 </pbl3_front.Components.AuthorizeView>
 
 @code {
     private Models.Police? policeInfo;
     private Models.LoginResponse? currentUser;
-    
+
     private bool isLoading = true;
 
     protected override async Task OnInitializedAsync()
@@ -108,14 +102,14 @@
     {
         isLoading = true;
         StateHasChanged();
-        
+
         try
         {
             if (string.IsNullOrEmpty(currentUser?.Id))
             {
                 return;
             }
-            
+
             policeInfo = await PoliceService.GetPoliceByIdAsync(currentUser.Id);
         }
         catch (Exception ex)

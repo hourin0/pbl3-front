@@ -1347,22 +1347,6 @@ code {
     background-color: #2980b9;
 }
 
-/* Authorization Components */
-.unauthorized {
-}
-
-.unauthorized h3 {
-    color: #e74c3c;
-    font-size: 1.5rem;
-    margin-bottom: 15px;
-}
-
-.unauthorized p {
-    color: #666;
-    margin-bottom: 30px;
-    font-size: 1.1rem;
-}
-
 .loading {
     text-align: center;
     padding: 40px;
