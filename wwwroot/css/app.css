@@ -591,33 +591,6 @@ table td:last-child .btn {
     transition: background-color 0.2s;
 }
 
-.create-btn {
-    background-color: #48bb78;
-    color: white;
-}
-
-.create-btn:hover {
-    background-color: #38a169;
-}
-
-.edit-btn {
-    background-color: #4299e1;
-    color: white;
-}
-
-.edit-btn:hover {
-    background-color: #3182ce;
-}
-
-.delete-btn {
-    background-color: #f56565;
-    color: white;
-}
-
-.delete-btn:hover {
-    background-color: #e53e3e;
-}
-
 .error-message {
     margin-top: 20px;
     padding: 12px;
