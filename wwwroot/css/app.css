@@ -341,6 +341,15 @@ table td:last-child .btn {
     background-color: #a71d2a;
 }
 
+.back-btn {
+    background: #6c757d;
+    color: white;
+}
+
+.back-btn:hover {
+    background: #5a6268;
+}
+
 /* Thông tin phương tiện (khu vực chi tiết) */
 .vehicle-info {
     background-color: #f9f9f9;
@@ -825,22 +834,6 @@ table td:last-child .btn {
     cursor: not-allowed;
 }
 
-.btn-back {
-    display: inline-block;
-    padding: 10px 20px;
-    background: #6c757d;
-    color: white;
-    text-decoration: none;
-    border-radius: 6px;
-    transition: background-color 0.3s;
-}
-
-.btn-back:hover {
-    background: #5a6268;
-    text-decoration: none;
-    color: white;
-}
-
 .error-message {
     background: #fee;
     color: #c33;
@@ -852,13 +845,6 @@ table td:last-child .btn {
 /* Header Actions */
 .header-actions {
     margin-left: auto;
-}
-
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
 }
 
 header .btn-login {

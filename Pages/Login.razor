@@ -1,5 +1,5 @@
 @page "/login"
-@inject NavigationManager Navigation
+@inject NavigationManager Nav
 @inject pbl3_front.AuthService AuthService
 
 <div class="login-container">
@@ -47,7 +47,9 @@
                     }
                 </button>
 
-                <a href="/default" class="btn-back">Quay lại tìm kiếm</a>
+                <button @onclick="GoBack" class="btn back-btn">
+                    Quay lại tìm kiếm
+                </button>
             </div>
         </form>
     </div>
@@ -68,7 +70,7 @@
             if (loginSuccess)
             {
                 // Chuyển hướng đến trang quản lý
-                Navigation.NavigateTo("/");
+                Nav.NavigateTo("/");
             }
             else
             {
@@ -84,6 +86,9 @@
             isLoading = false;
         }
     }
+
+    private void GoBack()
+        => Nav.NavigateTo("/default");
 
     private string username = string.Empty;
     private string password = string.Empty;
