@@ -9,7 +9,9 @@
 
 <header>
     <h1>@(isEditing ? "Sửa Thông Tin Phương Tiện" : "Thêm Phương Tiện Mới")</h1>
-    <a href="/vehicles" class="btn">Quay lại danh sách</a>
+    <button @onclick="GoBack" class="btn cancel-btn">
+        Quay lại danh sách
+    </button>
 </header>
 
 <form class="vehicle-form" @onsubmit="HandleSubmit">
@@ -210,5 +212,8 @@
             errorMessage = $"Lỗi: {ex.Message}";
         }
     }
+
+    private void GoBack()
+        => Nav.NavigateTo("/vehicles");
 }
 

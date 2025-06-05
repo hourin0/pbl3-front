@@ -6,7 +6,9 @@
 
 <header>
     <h1>@(isEditing ? "Sửa Thông Tin Người" : "Thêm Người Mới")</h1>
-    <a href="/people" class="btn">Quay lại danh sách</a>
+    <button @onclick="GoBack" class="btn">
+        Quay lại danh sách
+    </button>
 </header>
 
 <form class="person-form" @onsubmit="HandleSubmit">
@@ -131,4 +133,7 @@
             errorMessage = $"Lỗi: {ex.Message}";
         }
     }
+
+    private void GoBack()
+        => Nav.NavigateTo("/people");
 }

@@ -8,9 +8,9 @@
         <input type="text"
             placeholder="Tìm họ tên, CMND..."
             id="searchInput" />
-        <a href="/reports/create/" class="btn create-btn">
+        <button class="btn create-btn" @onclick="CreateReport">
             + Lập biên bản
-        </a>
+        </button>
     </div>
 </header>
 
@@ -66,6 +66,11 @@ else {
     private void EditReport(int id)
     {
         Nav.NavigateTo($"/reports/edit/{id}");
+    }
+
+    private void CreateReport()
+    {
+        Nav.NavigateTo("/reports/create");
     }
 }
 

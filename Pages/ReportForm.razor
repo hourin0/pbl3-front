@@ -12,7 +12,9 @@
 
 <header>
     <h1>@(isEditing ? "Sửa Biên bản Vi phạm" : "Tạo Biên bản Vi phạm Mới")</h1>
-    <a href="/reports/" class="btn">Quay lại danh sách</a>
+    <button @onclick="GoBack" class="btn cancel-btn">
+        Quay lại danh sách
+    </button>
 </header>
 
 @if (showNotification)
@@ -436,5 +438,8 @@
     {
         objRef?.Dispose();
     }
+
+    private void GoBack()
+        => Nav.NavigateTo("/reports");
 }
 
