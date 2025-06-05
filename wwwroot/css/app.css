@@ -273,6 +273,14 @@ table td:last-child .btn {
     background-color: #a71d2a;
 }
 
+.logout-btn {
+    background-color: #dc3545;
+}
+
+.logout-btn:hover {
+    background-color: #a71d2a;
+}
+
 /* Form thêm/sửa phương tiện */
 .container {
     max-width: 600px;
@@ -804,25 +812,6 @@ header .btn-login {
     margin: 0;
 }
 
-.logout-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: #dc3545;
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-    text-decoration: none;
-}
-
-.logout-btn:hover {
-    background: #c82333;
-    text-decoration: none;
-    color: white;
-}
-
 /* Police Info Page */
 .police-info-container {
     max-width: 900px;
@@ -1272,22 +1261,6 @@ code {
     justify-content: space-between;
     align-items: center;
     margin-top: 15px;
-}
-
-.btn-logout {
-    background-color: rgba(255,255,255,0.2);
-    color: white;
-    border: 1px solid rgba(255,255,255,0.3);
-    padding: 8px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    transition: all 0.3s ease;
-}
-
-.btn-logout:hover {
-    background-color: rgba(255,255,255,0.3);
-    transform: translateY(-1px);
 }
 
 .loading {
