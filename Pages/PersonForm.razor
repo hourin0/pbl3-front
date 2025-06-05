@@ -6,7 +6,7 @@
 
 <header>
     <h1>@(isEditing ? "Sửa Thông Tin Người" : "Thêm Người Mới")</h1>
-    <a href="/people" class="btn btn-secondary">Quay lại danh sách</a>
+    <a href="/people" class="btn">Quay lại danh sách</a>
 </header>
 
 <form class="person-form" @onsubmit="HandleSubmit">
@@ -49,7 +49,7 @@
     </div>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn-success">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
+        <button type="submit" class="btn">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
         <a href="/people" class="btn cancel-btn">Hủy</a>
     </div>
 </form>

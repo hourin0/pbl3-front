@@ -12,7 +12,9 @@
             id="searchInput"
             @bind="searchTerm"
             @onkeydown="HandleReturn"
-            @bind:event="oninput" />        <button class="btn btn-success" @onclick="CreatePerson">
+            @bind:event="oninput" />
+
+        <button class="btn create-btn" @onclick="CreatePerson">
             + Thêm người
         </button>
     </div>
@@ -66,7 +68,7 @@ else {
             <p>Bạn có chắc chắn muốn xóa <strong>@personToDeleteName</strong>?</p>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" @onclick="CancelDelete">Hủy</button>
+            <button class="btn" @onclick="CancelDelete">Hủy</button>
             <button class="btn delete-btn" @onclick="ConfirmDelete">Xóa</button>
         </div>
     </div>
