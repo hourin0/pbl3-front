@@ -85,7 +85,9 @@
 
     <div class="form-actions">
         <button type="submit" class="btn" disabled="@(!isFormValid)">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
-        <a href="/vehicles" class="btn cancel-btn">Hủy</a>
+        <button @onclick="GoBack" class="btn cancel-btn">
+            Hủy
+        </button>
     </div>
 </form>
 

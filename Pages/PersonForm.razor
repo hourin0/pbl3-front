@@ -52,7 +52,9 @@
 
     <div class="form-actions">
         <button type="submit" class="btn">@(isEditing ? "Cập nhật" : "Thêm mới")</button>
-        <a href="/people" class="btn cancel-btn">Hủy</a>
+        <button @onclick="GoBack" class="btn cancel-btn">
+            Hủy
+        </button>
     </div>
 </form>
 

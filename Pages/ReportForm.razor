@@ -214,7 +214,9 @@
 
 <div class="form-actions">
     <button type="button" @onclick="HandleSubmit" class="btn">@(isEditing ? "Cập nhật" : "Lưu Biên bản")</button>
-    <a href="/reports" class="btn cancel-btn">Hủy</a>
+    <button @onclick="GoBack" class="btn cancel-btn">
+        Hủy
+    </button>
 </div>
 </form>
 
