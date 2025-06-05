@@ -3,7 +3,7 @@
 @inject pbl3_front.AuthService AuthService
 @inject NavigationManager Navigation
 
-<pbl3_front.Components.AuthorizeView>
+<pbl3_front.Components.AuthorizeView RedirectToLogin=false>
     <ChildContent>
         <PageTitle>Quản lý vi phạm - Dashboard</PageTitle>
 
@@ -19,29 +19,6 @@
                 </div>
             </div>
         </header>
-
-        <section class="navigation-cards">
-            <div class="nav-card">
-                <h3>📋 Quản lý biên bản</h3>
-                <p>Xem, thêm, sửa biên bản vi phạm</p>
-                <a href="/reports" class="btn">Truy cập</a>
-            </div>
-            <div class="nav-card">
-                <h3>👥 Quản lý người dân</h3>
-                <p>Thông tin cá nhân và phương tiện</p>
-                <a href="/people" class="btn">Truy cập</a>
-            </div>
-            <div class="nav-card">
-                <h3>🚗 Quản lý phương tiện</h3>
-                <p>Đăng ký và thông tin xe</p>
-                <a href="/vehicles" class="btn">Truy cập</a>
-            </div>
-            <div class="nav-card">
-                <h3>⚖️ Quản lý vi phạm</h3>
-                <p>Danh mục các lỗi vi phạm</p>
-                <a href="/Violations" class="btn">Truy cập</a>
-            </div>
-        </section>
 
         <section class="stats">
             <div class="card">

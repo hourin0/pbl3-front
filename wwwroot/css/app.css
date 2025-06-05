@@ -1257,14 +1257,13 @@ code {
 .dashboard-header {
     margin-bottom: 30px;
     padding: 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 10px;
-    color: white;
+    background: white;
+    color: black;
 }
 
 .welcome-section h1 {
     margin: 0 0 10px 0;
-    font-size: 1.8rem;
+    font-size: 2.8rem;
     font-weight: 700;
 }
 
@@ -1273,12 +1272,6 @@ code {
     justify-content: space-between;
     align-items: center;
     margin-top: 15px;
-}
-
-.user-info p {
-    margin: 0;
-    font-size: 0.9rem;
-    opacity: 0.9;
 }
 
 .btn-logout {
