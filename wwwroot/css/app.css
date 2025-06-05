@@ -1349,13 +1349,6 @@ code {
 
 /* Authorization Components */
 .unauthorized {
-    text-align: center;
-    padding: 60px 20px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    margin: 40px auto;
-    max-width: 600px;
 }
 
 .unauthorized h3 {
@@ -1370,43 +1363,9 @@ code {
     font-size: 1.1rem;
 }
 
-.auth-actions {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.auth-actions .btn {
-    padding: 12px 24px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.3s ease;
-}
-
-.auth-actions .btn:first-child {
-    background-color: #3498db;
-    color: white;
-}
-
-.auth-actions .btn:first-child:hover {
-    background-color: #2980b9;
-}
-
-.auth-actions .btn-secondary {
-    background-color: #95a5a6;
-    color: white;
-}
-
-.auth-actions .btn-secondary:hover {
-    background-color: #7f8c8d;
-}
-
 .loading {
     text-align: center;
     padding: 40px;
     color: #666;
 }
-
 
