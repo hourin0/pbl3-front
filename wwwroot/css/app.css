@@ -745,33 +745,6 @@ table td:last-child .btn {
     margin-bottom: 30px;
 }
 
-.btn-login {
-    width: 100%;
-    padding: 12px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: transform 0.2s;
-    text-decoration: none;
-    display: inline-block;
-    margin-bottom: 10px;
-}
-
-.btn-login:hover:not(:disabled) {
-    transform: translateY(-2px);
-    text-decoration: none;
-    color: white;
-}
-
-.btn-login:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
 .error-message {
     background: #fee;
     color: #c33;

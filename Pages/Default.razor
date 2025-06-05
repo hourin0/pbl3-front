@@ -1,10 +1,13 @@
 @page "/default"
 @inject pbl3_front.HomeService HomeService
+@inject NavigationManager Nav
 
 <header>
     <h1> Tìm kiếm biên bản </h1>
     <div class="header-actions">
-        <a href="/login" class="btn-login">👮‍♂️ Đăng nhập cán bộ</a>
+        <button @onclick="GoLogin" class="btn submit-btn">
+            Đăng nhập cán bộ
+        </button>
     </div>
 </header>
 
@@ -105,6 +108,9 @@ else if ((reports == null || !reports.Any())&& searchPerformed)
             Console.WriteLine($"Search error: {ex.Message}");
         }
     }
+
+    private void GoLogin()
+        => Nav.NavigateTo("/login");
 
     private bool searchPerformed = false;
     private string personId = string.Empty;
