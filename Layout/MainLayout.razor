@@ -16,10 +16,22 @@
 </div>
 
 @code {
+    public void Dispose()
+    {
+        AuthService.OnAuthStateChanged -= AuthStateChanged;
+    }
+
     protected override async Task OnInitializedAsync()
     {
+        AuthService.OnAuthStateChanged += AuthStateChanged;
         isAuthenticated = await AuthService.IsAuthenticatedAsync();
-        Console.WriteLine("FROM MAINLAYOUT.RAZOR:" + isAuthenticated);
+    }
+
+    private async void AuthStateChanged()
+    {
+        isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        Console.WriteLine(isAuthenticated);
+        StateHasChanged();
     }
 
     private bool isAuthenticated = false;

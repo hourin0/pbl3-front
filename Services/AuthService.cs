@@ -2,13 +2,13 @@ using System.Text.Json;
 using System.Net.Http.Json;
 using System.Net;
 using Microsoft.JSInterop;
-using System.Text;
-using System.Text.Json;
 
 namespace pbl3_front;
 
 public class AuthService
 {
+    public event Action? OnAuthStateChanged;
+
     public AuthService(IJSRuntime jsRuntime, HttpClient http)
     {
         _jsRuntime = jsRuntime;
@@ -39,6 +39,7 @@ public class AuthService
                 return Models.LoginResult.UnErr;
 
             await SetLocalStorage(response.Token, response);
+            OnAuthStateChanged?.Invoke();
             return Models.LoginResult.Success;
         } catch {
             return Models.LoginResult.UnErr;
@@ -114,6 +115,7 @@ public class AuthService
     {
         await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", TokenKey);
         await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", UserInfoKey);
+        OnAuthStateChanged?.Invoke();
     }
 
     private readonly IJSRuntime _jsRuntime;
