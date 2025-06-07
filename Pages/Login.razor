@@ -1,8 +1,10 @@
 @page "/login"
+@inherits LayoutComponentBase
 @inject NavigationManager Nav
 @inject pbl3_front.AuthService AuthService
 
-<div class="login-container">
+
+<div class="login-wrapper">
     <div class="login-card">
         <div class="login-header">
             <h2>👮‍♂️ Đăng nhập cán bộ</h2>
@@ -47,7 +49,7 @@
                     }
                 </button>
 
-                <button @onclick="GoBack" class="btn back-btn">
+                <button @onclick="GoBack" class="btn back-btn" type="button">
                     Quay lại tìm kiếm
                 </button>
             </div>
@@ -63,13 +65,11 @@
 
         try
         {
-            // Sử dụng AuthService để đăng nhập
             bool loginSuccess = await
                 AuthService.LoginAsync(username, password) == LoginResult.Success;
 
             if (loginSuccess)
             {
-                // Chuyển hướng đến trang quản lý
                 Nav.NavigateTo("/");
             }
             else
@@ -95,4 +95,6 @@
     private string errorMessage = string.Empty;
     private bool isLoading = false;
 }
+
+
 

@@ -1546,3 +1546,384 @@ code {
     color: #666;
 }
 
+/* home-style.css */
+
+/* Container căn giữa, nền sáng */
+.home-container {
+    max-width: 420px;
+    margin: 3rem auto;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.home-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    background-color: #1a73e8;
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(26, 115, 232, 0.6);
+}
+
+.home-header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.btn-login {
+    background-color: #ff9800;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 2px 6px #cc7a00;
+}
+.btn-login:hover {
+    background-color: #e68a00;
+}
+
+.home-search-form .form-group {
+    margin-bottom: 1.3rem;
+}
+
+.home-search-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #444;
+}
+
+.home-search-form input[type="text"] {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    border: 1.8px solid #ddd;
+    border-radius: 8px;
+    transition: border-color 0.3s ease;
+    box-sizing: border-box;
+}
+.home-search-form input[type="text"]:focus {
+    outline: none;
+    border-color: #1a73e8;
+    box-shadow: 0 0 8px rgba(26, 115, 232, 0.5);
+}
+
+.btn-search {
+    width: 100%;
+    padding: 0.75rem 0;
+    background-color: #1a73e8;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.6);
+    transition: background-color 0.3s ease;
+}
+.btn-search:hover {
+    background-color: #1669c1;
+}
+
+.error-message {
+    margin-top: 1rem;
+    color: #d32f2f;
+    font-weight: 600;
+    text-align: center;
+    user-select: none;
+}
+
+/* Nền tổng thể */
+body, html {
+    background-color: #f2f6fc;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+/* login-style.css */
+
+.login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #f2f6fc;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.login-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    max-width: 420px;
+    width: 100%;
+    padding: 2.5rem 3rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-header {
+    margin-bottom: 2rem;
+    color: #1a73e8;
+}
+
+.login-header h2 {
+    margin: 0 0 0.3rem 0;
+    font-weight: 700;
+    font-size: 1.8rem;
+}
+
+.login-header p {
+    margin: 0;
+    font-weight: 500;
+    color: #555;
+    user-select: none;
+}
+
+.generic-form .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.generic-form label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.generic-form input[type="text"],
+.generic-form input[type="password"] {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    border: 1.8px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
+}
+
+.generic-form input[type="text"]:focus,
+.generic-form input[type="password"]:focus {
+    outline: none;
+    border-color: #1a73e8;
+    box-shadow: 0 0 8px rgba(26, 115, 232, 0.5);
+}
+
+.error-message {
+    margin-bottom: 1rem;
+    color: #d32f2f;
+    font-weight: 600;
+    text-align: center;
+    user-select: none;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.6rem 1.5rem;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.6);
+    transition: background-color 0.3s ease;
+    user-select: none;
+}
+
+.submit-btn {
+    background-color: #1a73e8;
+    color: white;
+    flex: 1;
+    min-width: 140px;
+}
+.submit-btn:disabled {
+    background-color: #90b6f9;
+    cursor: not-allowed;
+}
+.submit-btn:not(:disabled):hover {
+    background-color: #1669c1;
+}
+
+.back-btn {
+    background-color: #f44336;
+    color: white;
+    flex: 1;
+    min-width: 140px;
+}
+.back-btn:hover {
+    background-color: #d32f2f;
+}
+
+/* Body nền tổng thể */
+body, html {
+    background-color: #f2f6fc;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+/* people-style.css */
+
+.people-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.8rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.people-header h1 {
+    margin: 0;
+    font-weight: 700;
+    color: #1a73e8;
+    font-size: 1.6rem;
+}
+
+.people-header-right {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.people-search-box {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border: 1.8px solid #ddd;
+    border-radius: 8px;
+    width: 240px;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
+}
+
+.people-search-box:focus {
+    outline: none;
+    border-color: #1a73e8;
+    box-shadow: 0 0 8px rgba(26, 115, 232, 0.5);
+}
+
+.people-btn {
+    padding: 0.5rem 1.3rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    user-select: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.people-create-btn {
+    background-color: #1a73e8;
+    color: white;
+}
+.people-create-btn:hover {
+    background-color: #1669c1;
+}
+
+.people-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.people-table thead tr {
+    background-color: #1a73e8;
+    color: white;
+    font-weight: 600;
+}
+
+.people-table th, .people-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.people-table tbody tr:hover {
+    background-color: #f0f5ff;
+}
+
+.people-edit-btn {
+    background-color: #fbc02d;
+    color: black;
+    margin-right: 0.5rem;
+}
+.people-edit-btn:hover {
+    background-color: #f9a825;
+}
+
+.people-delete-btn {
+    background-color: #e53935;
+    color: white;
+}
+.people-delete-btn:hover {
+    background-color: #c62828;
+}
+
+/* Modal backdrop */
+.people-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+}
+
+/* Modal box */
+.people-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    padding: 1.5rem 2rem;
+    z-index: 1000;
+    max-width: 360px;
+    width: 90%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.people-modal-header h3 {
+    margin: 0 0 1rem 0;
+    color: #1a73e8;
+    font-weight: 700;
+}
+
+.people-modal-body p {
+    margin: 0 0 1.5rem 0;
+    font-size: 1.1rem;
+}
+
+.people-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.people-modal-footer .people-btn {
+    padding: 0.5rem 1.2rem;
+    font-weight: 600;
+}
+
+.people-modal-footer .people-delete-btn {
+    background-color: #e53935;
+    color: white;
+}
+.people-modal-footer .people-delete-btn:hover {
+    background-color: #c62828;
+}
