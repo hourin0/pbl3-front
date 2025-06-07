@@ -1,0 +1,216 @@
+@page "/statistics"
+@using pbl3_front.Models
+@using pbl3_front.Services
+@using ReportModel = pbl3_front.Models.Report
+@inject StatisticsService StatisticsService
+@inject NavigationManager Nav
+
+<PageTitle>Thống kê biên bản vi phạm</PageTitle>
+
+<div class="statistics-container">
+    <h1>📊 Thống kê biên bản vi phạm</h1>
+
+    <!-- Bộ lọc -->
+    <div class="filter-section">
+        <h3>🔍 Bộ lọc</h3>
+        <div class="filter-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="startDate">Từ ngày:</label>
+                    <input type="date" id="startDate" @bind="filterQuery.StartDate" />
+                </div>
+                <div class="filter-group">
+                    <label for="endDate">Đến ngày:</label>
+                    <input type="date" id="endDate" @bind="filterQuery.EndDate" />
+                </div>
+                <div class="filter-group">
+                    <label for="paymentStatus">Trạng thái thanh toán:</label>                    <select id="paymentStatus" @bind="selectedPaymentStatus">
+                        <option value="">Tất cả</option>
+                        <option value="@((int)ReportModel.Status.Open)">Chưa nộp phạt</option>
+                        <option value="@((int)ReportModel.Status.Closed)">Đã nộp phạt</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-primary" @onclick="ApplyFilters" disabled="@isLoading">
+                        @if (isLoading)
+                        {
+                            <span>⏳ Đang tải...</span>
+                        }
+                        else
+                        {
+                            <span>🔍 Lọc dữ liệu</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (statistics != null)
+    {
+        <!-- Thống kê tổng quan -->
+        <div class="statistics-overview">
+            <h3>📈 Thống kê tổng quan</h3>
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-number">@statistics.TotalReports</div>
+                    <div class="stat-label">Tổng số biên bản</div>
+                </div>
+                <div class="stat-card paid">
+                    <div class="stat-number">@statistics.PaidReports</div>
+                    <div class="stat-label">Đã nộp phạt</div>
+                </div>
+                <div class="stat-card unpaid">
+                    <div class="stat-number">@statistics.UnpaidReports</div>
+                    <div class="stat-label">Chưa nộp phạt</div>
+                </div>
+                <div class="stat-card fine">
+                    <div class="stat-number">@statistics.TotalFineAmount.ToString("N0")</div>
+                    <div class="stat-label">Tổng tiền phạt (VNĐ)</div>
+                </div>
+            </div>
+
+            @if (statistics.PaidReports > 0 || statistics.UnpaidReports > 0)
+            {
+                <div class="payment-ratio">
+                    <h4>Tỷ lệ thanh toán</h4>
+                    <div class="ratio-bar">
+                        <div class="paid-bar" style="width: @(GetPaymentPercentage())%"></div>
+                        <div class="unpaid-bar" style="width: @(100 - GetPaymentPercentage())%"></div>
+                    </div>
+                    <div class="ratio-labels">
+                        <span class="paid-label">✅ Đã nộp: @(GetPaymentPercentage().ToString("F1"))%</span>
+                        <span class="unpaid-label">⏳ Chưa nộp: @((100 - GetPaymentPercentage()).ToString("F1"))%</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (reports != null && reports.Any())
+    {
+        <!-- Danh sách biên bản -->
+        <div class="reports-section">
+            <h3>📋 Danh sách biên bản (@reports.Count)</h3>
+            <div class="table-container">
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>Mã BB</th>
+                            <th>Người vi phạm</th>
+                            <th>Ngày lập</th>
+                            <th>Địa điểm</th>
+                            <th>Tổng phạt</th>
+                            <th>Trạng thái</th>
+                            <th>Cán bộ lập biên bản</th>
+                        </tr>
+                    </thead>
+                    <tbody>                        @foreach (var report in reports)
+                        {
+                            <tr class="@(report.TrangThai == ReportModel.Status.Closed ? "paid-row" : "unpaid-row")">
+                                <td>@report.Id</td>
+                                <td>
+                                    <div class="person-info">
+                                        <div class="person-name">@(report.Person?.HoTen ?? "N/A")</div>
+                                        <div class="person-id">@(report.Person?.CCCD ?? "N/A")</div>
+                                    </div>
+                                </td>
+                                <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+                                <td>@report.DiaDiem</td>
+                                <td class="fine-amount">@report.TongPhat.ToString("N0") VNĐ</td>
+                                <td>
+                                    <span class="status-badge @(report.TrangThai == ReportModel.Status.Closed ? "status-paid" : "status-unpaid")">
+                                        @(report.TrangThai == ReportModel.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+                                    </span>
+                                </td>
+                                <td>@(report.Police?.Person?.HoTen ?? "N/A")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (reports != null && !reports.Any() && hasSearched)
+    {
+        <div class="no-results">
+            <h3>🔍 Không tìm thấy kết quả</h3>
+            <p>Không có biên bản nào phù hợp với điều kiện lọc đã chọn.</p>
+        </div>
+    }
+
+    @if (errorMessage != null)
+    {
+        <div class="error-message">
+            <p>❌ @errorMessage</p>
+        </div>    }
+</div>
+
+@code {
+    private ReportFilterQuery filterQuery = new();
+    private FilteredStatistics? statistics;
+    private List<ReportModel>? reports;
+    private bool isLoading = false;
+    private bool hasSearched = false;
+    private string? errorMessage;
+    private string selectedPaymentStatus = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Mặc định lọc trong 30 ngày gần nhất
+        filterQuery.EndDate = DateTime.Today;
+        filterQuery.StartDate = DateTime.Today.AddDays(-30);
+        
+        await ApplyFilters();
+    }
+
+    private async Task ApplyFilters()
+    {
+        isLoading = true;
+        errorMessage = null;
+        hasSearched = true;
+
+        try
+        {
+            // Cập nhật payment status từ dropdown
+            if (!string.IsNullOrEmpty(selectedPaymentStatus))
+            {
+                filterQuery.PaymentStatus = (ReportModel.Status)int.Parse(selectedPaymentStatus);
+            }
+            else
+            {
+                filterQuery.PaymentStatus = null;
+            }
+
+            // Gọi API để lấy thống kê và danh sách biên bản
+            var statisticsTask = StatisticsService.GetStatisticsByFiltersAsync(filterQuery);
+            var reportsTask = StatisticsService.GetReportsByFiltersAsync(filterQuery);
+
+            await Task.WhenAll(statisticsTask, reportsTask);
+
+            statistics = await statisticsTask;
+            reports = await reportsTask;
+
+            if (statistics == null || reports == null)
+            {
+                errorMessage = "Không thể tải dữ liệu. Vui lòng thử lại.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Có lỗi xảy ra: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private double GetPaymentPercentage()
+    {
+        if (statistics == null || statistics.TotalReports == 0)
+            return 0;
+
+        return (double)statistics.PaidReports / statistics.TotalReports * 100;
+    }
+}

@@ -18,9 +18,7 @@
                     <button class="btn logout-btn" @onclick="HandleLogout">Đăng xuất</button>
                 </div>
             </div>
-        </header>
-
-        <section class="stats">
+        </header>        <section class="stats">
             <div class="card">
                 <h2>📄 @month_report_count </h2>
                 <p>Biên bản tháng này</p>
@@ -32,6 +30,10 @@
             <div class="card">
                 <h2>⏳ @unpaid_report_count </h2>
                 <p>Biên bản chưa nộp phạt</p>
+            </div>
+            <div class="card">
+                <h2>💰 @total_fine_amount.ToString("N0") </h2>
+                <p>Tổng tiền phạt (VNĐ)</p>
             </div>
         </section>
 
@@ -79,7 +81,8 @@
         reported_vehicle_count = await HomeService
             .レポートした乗り物数();
         unpaid_report_count = await HomeService
-            .払わないレポート数();
+            .払わないレポート数();        total_fine_amount = await HomeService
+            .総罰金額();
         recent_reports = await HomeService
             .最近のレポート();
     }
@@ -94,6 +97,7 @@
     private int month_report_count = 0;
     private int reported_vehicle_count = 0;
     private int unpaid_report_count = 0;
+    private decimal total_fine_amount = 0;
     private List<Models.Report> recent_reports = new();
 }
 

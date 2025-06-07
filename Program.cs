@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 using pbl3_front;
+using pbl3_front.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -17,6 +18,7 @@ builder.Services.AddScoped<VehicleService>();
 builder.Services.AddScoped<HomeService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<PoliceService>();
+builder.Services.AddScoped<StatisticsService>();
 
 builder.Services.AddScoped(sp => new HttpClient {
     BaseAddress = new Uri("http://localhost:5081")

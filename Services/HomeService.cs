@@ -30,9 +30,7 @@ public class HomeService {
             return Models.LoginResult.Failed;
 
         return Models.LoginResult.UnErr;
-    }
-
-    public async Task<int> 払わないレポート数()
+    }    public async Task<int> 払わないレポート数()
     {
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>
@@ -41,7 +39,7 @@ public class HomeService {
         if (reports == null)
             return 0;
 
-        var status = Models.Report.Status.Closed;
+        var status = Models.Report.Status.Open; // Sửa từ Closed thành Open
         var unpaid = reports.Where(e =>
             e.TrangThai == status
         );
@@ -116,6 +114,19 @@ public class HomeService {
         var vehicles = reports.GroupBy(r => r.VehicleId);
 
         return vehicles.Count();
+    }    public async Task<decimal> 総罰金額()
+    {
+        var reports = await _http.GetFromJsonAsync
+            <List<Models.Report>>
+            ("api/report");
+
+        if (reports == null)
+            return 0;
+
+        // Chỉ tính tổng tiền phạt của các biên bản chưa nộp phạt (Status.Open)
+        return reports
+            .Where(r => r.TrangThai == Models.Report.Status.Open)
+            .Sum(r => r.TongPhat);
     }
 
     private readonly HttpClient _http;
