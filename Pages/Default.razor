@@ -2,7 +2,7 @@
 @inject pbl3_front.HomeService HomeService
 @inject NavigationManager Nav
 
-<div class="home-container">
+<div class="home-container1">
     <header class="home-header">
         <h1>Tìm kiếm biên bản vi phạm</h1>
         <button @onclick="GoLogin" class="btn-login">
@@ -51,3 +51,17 @@
         Nav.NavigateTo("/login");
     }
 }
+
+<style>
+.home-container1 {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 450px; /* theo form bạn */
+    padding: 1rem;
+    box-sizing: border-box;
+}
+</style>
+
