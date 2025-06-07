@@ -1,18 +1,16 @@
 @page "/login"
-@inherits LayoutComponentBase
 @inject NavigationManager Nav
 @inject pbl3_front.AuthService AuthService
 
-
-<div class="login-wrapper">
-    <div class="login-card">
-        <div class="login-header">
+<div class="login-page-wrapper">
+    <div class="login-form-card">
+        <div class="login-form-header">
             <h2>👮‍♂️ Đăng nhập cán bộ</h2>
             <p>Vui lòng đăng nhập để quản lý vi phạm</p>
         </div>
 
-        <form class="generic-form" @onsubmit="HandleLogin" @onsubmit:preventDefault="true">
-            <div class="form-group">
+        <form class="login-form" @onsubmit="HandleLogin" @onsubmit:preventDefault="true">
+            <div class="login-form-group">
                 <label for="username">Tên đăng nhập:</label>
                 <input type="text"
                        id="username"
@@ -21,7 +19,7 @@
                        required />
             </div>
 
-            <div class="form-group">
+            <div class="login-form-group">
                 <label for="password">Mật khẩu:</label>
                 <input type="password"
                        id="password"
@@ -32,13 +30,13 @@
 
             @if (!string.IsNullOrEmpty(errorMessage))
             {
-                <div class="error-message">
+                <div class="login-error-message">
                     @errorMessage
                 </div>
             }
 
-            <div class="form-actions">
-                <button type="submit" class="btn submit-btn" disabled="@isLoading">
+            <div class="login-form-actions">
+                <button type="submit" class="btn login-submit-btn" disabled="@isLoading">
                     @if (isLoading)
                     {
                         <span>Đang đăng nhập...</span>
@@ -49,7 +47,7 @@
                     }
                 </button>
 
-                <button @onclick="GoBack" class="btn back-btn" type="button">
+                <button @onclick="GoBack" class="btn login-back-btn" type="button">
                     Quay lại tìm kiếm
                 </button>
             </div>
@@ -95,6 +93,15 @@
     private string errorMessage = string.Empty;
     private bool isLoading = false;
 }
-
-
-
+<style>
+.login-page-wrapper {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 450px; /* theo form bạn */
+    padding: 1rem;
+    box-sizing: border-box;
+}
+</style>

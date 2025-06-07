@@ -1651,18 +1651,15 @@ body, html {
     height: 100%;
 }
 /* login-style.css */
-
-.login-wrapper {
-    display: flex;
+body.login-page {
+    display: flex !important;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    background: #f2f6fc;
-    padding: 1rem;
-    box-sizing: border-box;
+    height: 100vh;
+    margin: 0;
 }
 
-.login-card {
+.login-form-card {
     background: #fff;
     border-radius: 12px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.1);
@@ -1672,54 +1669,45 @@ body, html {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.login-header {
+.login-form-header {
     margin-bottom: 2rem;
     color: #1a73e8;
 }
 
-.login-header h2 {
+.login-form-header h2 {
     margin: 0 0 0.3rem 0;
     font-weight: 700;
     font-size: 1.8rem;
 }
 
-.login-header p {
+.login-form-header p {
     margin: 0;
     font-weight: 500;
     color: #555;
     user-select: none;
 }
 
-.generic-form .form-group {
+.login-form .login-form-group {
     margin-bottom: 1.5rem;
 }
 
-.generic-form label {
+.login-form label {
     display: block;
     margin-bottom: 0.6rem;
     font-weight: 600;
     color: #333;
 }
 
-.generic-form input[type="text"],
-.generic-form input[type="password"] {
-    width: 100%;
-    padding: 0.6rem 1rem;
-    font-size: 1rem;
-    border: 1.8px solid #ddd;
-    border-radius: 8px;
-    box-sizing: border-box;
-    transition: border-color 0.3s ease;
-}
 
-.generic-form input[type="text"]:focus,
-.generic-form input[type="password"]:focus {
+
+.login-form input[type="text"]:focus,
+.login-form input[type="password"]:focus {
     outline: none;
     border-color: #1a73e8;
     box-shadow: 0 0 8px rgba(26, 115, 232, 0.5);
 }
 
-.error-message {
+.login-error-message {
     margin-bottom: 1rem;
     color: #d32f2f;
     font-weight: 600;
@@ -1727,7 +1715,7 @@ body, html {
     user-select: none;
 }
 
-.form-actions {
+.login-form-actions {
     display: flex;
     gap: 1rem;
     justify-content: center;
@@ -1746,37 +1734,30 @@ body, html {
     user-select: none;
 }
 
-.submit-btn {
+.login-submit-btn {
     background-color: #1a73e8;
     color: white;
     flex: 1;
     min-width: 140px;
 }
-.submit-btn:disabled {
+.login-submit-btn:disabled {
     background-color: #90b6f9;
     cursor: not-allowed;
 }
-.submit-btn:not(:disabled):hover {
+.login-submit-btn:not(:disabled):hover {
     background-color: #1669c1;
 }
 
-.back-btn {
+.login-back-btn {
     background-color: #f44336;
     color: white;
     flex: 1;
     min-width: 140px;
 }
-.back-btn:hover {
+.login-back-btn:hover {
     background-color: #d32f2f;
 }
 
-/* Body nền tổng thể */
-body, html {
-    background-color: #f2f6fc;
-    margin: 0;
-    padding: 0;
-    height: 100%;
-}
 /* people-style.css */
 
 .people-header {
