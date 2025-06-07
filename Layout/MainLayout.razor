@@ -1,8 +1,12 @@
-﻿@inherits LayoutComponentBase
+﻿@inject AuthService AuthService
+@inherits LayoutComponentBase
+
 <div class="page">
-    @* <div class="sidebar">
+@if (isAuthenticated) {
+    <div class="sidebar">
         <NavMenu />
-    </div> *@
+    </div>
+}
 
     <main>
         <article class="content px-4">
@@ -10,3 +14,14 @@
         </article>
     </main>
 </div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        Console.WriteLine("FROM MAINLAYOUT.RAZOR:" + isAuthenticated);
+    }
+
+    private bool isAuthenticated = false;
+}
+
