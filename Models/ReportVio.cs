@@ -3,7 +3,7 @@ public class ReportVio : Report {
     public List<Violation> Violations {get; set;}
         = new();
 
-    public List<ReportVio> GroupReports(List<ReportInfo> infs)
+    static public List<ReportVio> GroupReports(List<ReportInfo> infs)
         => infs
             .Where(i => i.Report != null && i.Violation != null)
             .GroupBy(i => i.Report!.Id)

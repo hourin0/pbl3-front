@@ -11,6 +11,17 @@ public class ReportService {
         => await _http.GetFromJsonAsync<List<Models.ReportInfo>>
             ("api/reportinfo");
 
+    public async Task<List<Models.ReportVio>?> GetReportViosAsync()
+    {
+        var reports = await _http.GetFromJsonAsync<List<Models.ReportInfo>>
+            ("api/reportinfo");
+
+        if (reports == null)
+            return new();
+
+        return Models.ReportVio.GroupReports(reports);
+    }
+
     public async Task<Models.Report?> GetReportAsync(int id)
     {
         try {
