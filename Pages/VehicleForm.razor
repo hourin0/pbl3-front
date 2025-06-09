@@ -14,15 +14,20 @@
 <form class="generic-form" @onsubmit="HandleSubmit">
     <div class="form-group">
         <label for="licensePlate">Biển số xe:</label>
-        <input type="text"
-               id="licensePlate"
-               @bind="vehicle.Id"
-               @bind:event="oninput"
-               required
-               placeholder="Ví dụ: 29A-123.45"/>
-        @if (isEditing)
-        {
-            <input type="hidden" @bind="originalId" />
+        @if (!isEditing) {
+            <input type="text"
+                id="licensePlate"
+                @bind="vehicle.Id"
+                @bind:event="oninput"
+                required />
+        }
+        else {
+            <input type="text"
+                id="licensePlate"
+                @bind="vehicle.Id"
+                @bind:event="oninput"
+                disabled
+                required />
         }
     </div>
 
