@@ -32,17 +32,17 @@ else {
         <tbody>
             @foreach (var report in reports) {
                 <tr>
-                <td>@report.Report.Id</td>
-                <td>@report.Report.Person.CCCD</td>
-                <td>@report.Report.Person.HoTen</td>
-                <td>@report.Violation.MoTa</td>
+                <td>@report.Id</td>
+                <td>@report.PersonId</td>
+                <td>@report.Person.HoTen</td>
+                <td>@String.Join(",", report.Violations.Select(v => v.MoTa))</td>
                 <td>
-                    <span class="@(report.Report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
-                        @(report.Report.TrangThai == Models.Report.Status.Closed ? "Đã nộp phạt" : "Chưa nộp phạt")
+                    <span class="@(report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                        @(report.TrangThai == Models.Report.Status.Closed ? "Đã nộp phạt" : "Chưa nộp phạt")
                     </span>
                 </td>
                 <td>
-                    <button class="btn edit-btn" @onclick="@(() => EditReport(report.Report.Id))">Sửa</button>
+                    <button class="btn edit-btn" @onclick="@(() => EditReport(report.Id))">Sửa</button>
                 </td>
                 </tr>
             }
@@ -51,7 +51,7 @@ else {
 }
 
 @code {
-    private List<Models.ReportInfo>? reports;
+    private List<Models.ReportVio>? reports;
 
     protected override async Task OnInitializedAsync()
     {
@@ -60,7 +60,7 @@ else {
 
     private async Task LoadReports()
     {
-        reports = await ReportService.GetReportsAsync();
+        reports = await ReportService.GetReportViosAsync();
     }
 
     private void EditReport(int id)
