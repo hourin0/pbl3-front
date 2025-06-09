@@ -1,4 +1,5 @@
 @page "/reports"
+@implements IDisposable
 @inject pbl3_front.ReportService ReportService
 @inject NavigationManager Nav
 
@@ -29,10 +30,9 @@ else {
                 <th>Hành động</th>
             </tr>
         </thead>
-        <tbody>
-            @foreach (var groupedReport in GetGroupedReports()) {
+        <tbody>            @foreach (var groupedReport in GetGroupedReports()) {
                 <tr>
-                    <td>@string.Join(", ", groupedReport.ReportIds)</td>
+                    <td>@groupedReport.EarliestReportId</td>
                     <td>@groupedReport.CCCD</td>
                     <td>@groupedReport.PersonName</td>
                     <td>
@@ -50,7 +50,7 @@ else {
                     <td>
                         @if (groupedReport.HasPaidReport && groupedReport.HasUnpaidReport)
                         {
-                            <span class="status-mixed">Một phần đã nộp</span>
+                            <span class="status-mixed">Đã nộp một phần </span>
                         }
                         else if (groupedReport.HasPaidReport)
                         {
@@ -84,6 +84,20 @@ else {
         await LoadReports();
     }
 
+    protected override async Task OnParametersSetAsync()
+    {
+        // Reload data whenever we navigate to this page
+        if (Nav.Uri.EndsWith("/reports"))
+        {
+            await LoadReports();
+        }
+    }
+
+    public void Dispose()
+    {
+        // No cleanup needed for this approach
+    }
+
     private async Task LoadReports()
     {
         reports = await ReportService.GetReportsAsync();
@@ -102,13 +116,12 @@ else {
     private void ViewDetails(string cccd)
     {
         Nav.NavigateTo($"/reports/details/{cccd}");
-    }
-
-    public class GroupedReport
+    }    public class GroupedReport
     {
         public string CCCD { get; set; } = "";
         public string PersonName { get; set; } = "";
         public List<int> ReportIds { get; set; } = new();
+        public int EarliestReportId { get; set; } // ID sớm nhất để hiển thị
         public List<ViolationInfo> Violations { get; set; } = new();
         public bool HasPaidReport { get; set; }
         public bool HasUnpaidReport { get; set; }
@@ -126,19 +139,20 @@ else {
 
         return reports
             .GroupBy(r => r.Report?.Person?.CCCD)
-            .Where(g => !string.IsNullOrEmpty(g.Key))
-            .Select(g => new GroupedReport
+            .Where(g => !string.IsNullOrEmpty(g.Key))            .Select(g => new GroupedReport
             {
                 CCCD = g.Key!,
                 PersonName = g.First().Report?.Person?.HoTen ?? "N/A",
                 ReportIds = g.Select(r => r.Report?.Id ?? 0).ToList(),
+                EarliestReportId = g.Select(r => r.Report?.Id ?? 0).Min(), // Lấy ID nhỏ nhất
                 Violations = g.GroupBy(r => r.Violation?.MoTa)
                             .Where(vg => !string.IsNullOrEmpty(vg.Key))
                             .Select(vg => new ViolationInfo
                             {
                                 Description = vg.Key!,
                                 Count = vg.Count()
-                            }).ToList(),                HasPaidReport = g.Any(r => r.Report?.TrangThai == pbl3_front.Models.Report.Status.Closed),
+                            }).ToList(),
+                HasPaidReport = g.Any(r => r.Report?.TrangThai == pbl3_front.Models.Report.Status.Closed),
                 HasUnpaidReport = g.Any(r => r.Report?.TrangThai == pbl3_front.Models.Report.Status.Open)
             })
             .OrderBy(g => g.PersonName)

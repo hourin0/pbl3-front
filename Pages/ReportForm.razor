@@ -287,12 +287,14 @@
             {
                 Nav.NavigateTo("/reports");
             }
-        }
-        else
+        }        else
         {
             success = await ReportService.CreateAsync(report, selected);
             if (success)
-                Nav.NavigateTo("/reports");
+            {
+                // Force reload by navigating with forceLoad = true
+                Nav.NavigateTo("/reports", forceLoad: true);
+            }
         }
     }
 
