@@ -55,35 +55,48 @@ public class ReportService {
         catch {
             return false;
         }
-    }
-
-    public async Task<bool> CreateAsync(
+    }    public async Task<bool> CreateAsync(
         Models.Report r,
         List<Models.Violation> vs)
     {
-        var response = await _http.PostAsJsonAsync("api/report", r);
-        if (!response.IsSuccessStatusCode)
-            return false;
-
-        var createdReport = await response.Content
-            .ReadFromJsonAsync<Models.Report>();
-
-        foreach (var v in vs) {
-            var rinf = new Models.ReportInfo {
-                ReportId = createdReport.Id,
-                ViolationId = v.Id
-            };
-
-            var result = await _http.PostAsJsonAsync(
-                "api/reportinfo",
-                rinf
-            );
-
-            if (!result.IsSuccessStatusCode)
+        try
+        {
+            // Log data being sent for debugging
+            Console.WriteLine($"Sending report: PersonId={r.PersonId}, PoliceId={r.PoliceId}, VehicleId={r.VehicleId}, DiaDiem='{r.DiaDiem}', NgayLap={r.NgayLap}");
+            
+            var response = await _http.PostAsJsonAsync("api/report", r);
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"Error creating report: {response.StatusCode} - {errorContent}");
                 return false;
-        }
+            }
 
-        return true;
+            var createdReport = await response.Content
+                .ReadFromJsonAsync<Models.Report>();
+
+            foreach (var v in vs) {
+                var rinf = new Models.ReportInfo {
+                    ReportId = createdReport.Id,
+                    ViolationId = v.Id
+                };
+
+                var result = await _http.PostAsJsonAsync(
+                    "api/reportinfo",
+                    rinf
+                );
+
+                if (!result.IsSuccessStatusCode)
+                    return false;
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Exception in CreateAsync: {ex.Message}");
+            return false;
+        }
     }
 
     private readonly HttpClient _http;
