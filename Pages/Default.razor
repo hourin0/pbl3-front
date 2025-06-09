@@ -41,51 +41,51 @@
 
     </EditForm>
 
-</div>
-
-@if (reports != null && reports.Any()) {
-<section class="recent">
-    <h2>🔍 Biên bản phù hợp </h2>
-    <table>
-    <thead>
-        <tr>
-            <th>Mã BB</th>
-            <th>Người vi phạm</th>
-            <th>Biển số xe</th>
-            <th>Ngày lập</th>
-            <th>Địa điểm</th>
-            <th>Tiền phạt</th>
-            <th>Trạng thái</th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var report in reports) {
-        <tr>
-        <td>@report.Id</td>
-        <td>@(report.Person?.HoTen ?? report.PersonId)</td>
-        <td>@report.VehicleId</td>
-        <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
-        <td>@report.DiaDiem</td>
-        <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
-        <td>
-            <span class="status @(report.TrangThai == Models.Report.Status.Closed ?
-                "status-paid" :
-                "status-unpaid")">
-                @(report.TrangThai == Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
-            </span>
-        </td>
-        </tr>
+    @if (reports != null && reports.Any()) {
+    <section class="recent">
+        <h2>🔍 Biên bản phù hợp </h2>
+        <table>
+        <thead>
+            <tr>
+                <th>Mã BB</th>
+                <th>Người vi phạm</th>
+                <th>Biển số xe</th>
+                <th>Ngày lập</th>
+                <th>Địa điểm</th>
+                <th>Tiền phạt</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var report in reports) {
+            <tr>
+            <td>@report.Id</td>
+            <td>@(report.Person?.HoTen ?? report.PersonId)</td>
+            <td>@report.VehicleId</td>
+            <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+            <td>@report.DiaDiem</td>
+            <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
+            <td>
+                <span class="status @(report.TrangThai == Models.Report.Status.Closed ?
+                    "status-paid" :
+                    "status-unpaid")">
+                    @(report.TrangThai == Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+                </span>
+            </td>
+            </tr>
+        }
+        </tbody>
+        </table>
+    </section>
     }
-    </tbody>
-    </table>
-</section>
-}
-else if ((reports == null || !reports.Any())&& searchPerformed)
-{
-    <div class="no-results">
-        <p>Không tìm thấy biên bản nào phù hợp với thông tin đã nhập.</p>
-    </div>
-}
+    else if ((reports == null || !reports.Any())&& searchPerformed)
+    {
+        <div class="no-results">
+            <p>Không tìm thấy biên bản nào phù hợp với thông tin đã nhập.</p>
+        </div>
+    }
+
+</div>
 
 @code {
     private async Task Search()
@@ -122,11 +122,9 @@ else if ((reports == null || !reports.Any())&& searchPerformed)
 <style>
 .home-container1 {
     position: fixed;
-    top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -0%);
     width: 100%;
-    max-width: 450px; /* theo form bạn */
     padding: 1rem;
     box-sizing: border-box;
 }
