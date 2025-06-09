@@ -10,39 +10,100 @@
         </button>
     </header>
 
-    <EditForm Model="this" OnValidSubmit="Search" class="home-search-form">
-        <div class="form-group">
-            <label for="personId">Số CCCD/CMND:</label>
-            <input id="personId" type="text" placeholder="Nhập số CCCD/CMND" required @bind="personId" />
-        </div>
-        <div class="form-group">
-            <label for="vehicleId">Biển số xe:</label>
-            <input id="vehicleId" type="text" placeholder="Nhập biển số xe" required @bind="vehicleId" />
-        </div>
-        <button type="submit" class="btn-search">🔍 Tìm kiếm</button>
+    <EditForm Model="this" OnValidSubmit="Search">
+    <div class="form-group">
+        <label>Số CCCD/CMND :</label>
+        <input type="text"
+            placeholder="Số CCCD/CMND"
+            required
+            @bind="personId"/>
+        <ValidationMessage For="@(() => personId)" />
+    </div>
 
-        @if (!string.IsNullOrEmpty(errorMessage))
-        {
-            <div class="error-message">⚠️ @errorMessage</div>
-        }
+    <div class="form-group">
+        <label>Biển số xe :</label>
+        <input type="text"
+            placeholder="Biển số xe"
+            required
+            @bind="vehicleId"/>
+        <ValidationMessage For="@(() => vehicleId)" />
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn">
+            Tìm kiếm
+        </button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage)) {
+        <div class="error-message"> @errorMessage </div>
+    }
+
     </EditForm>
+
 </div>
 
-@code {
-    private string personId = string.Empty;
-    private string vehicleId = string.Empty;
-    private string errorMessage = string.Empty;
+@if (reports != null && reports.Any()) {
+<section class="recent">
+    <h2>🔍 Biên bản phù hợp </h2>
+    <table>
+    <thead>
+        <tr>
+            <th>Mã BB</th>
+            <th>Người vi phạm</th>
+            <th>Biển số xe</th>
+            <th>Ngày lập</th>
+            <th>Địa điểm</th>
+            <th>Tiền phạt</th>
+            <th>Trạng thái</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var report in reports) {
+        <tr>
+        <td>@report.Id</td>
+        <td>@(report.Person?.HoTen ?? report.PersonId)</td>
+        <td>@report.VehicleId</td>
+        <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+        <td>@report.DiaDiem</td>
+        <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
+        <td>
+            <span class="status @(report.TrangThai == Models.Report.Status.Closed ?
+                "status-paid" :
+                "status-unpaid")">
+                @(report.TrangThai == Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+            </span>
+        </td>
+        </tr>
+    }
+    </tbody>
+    </table>
+</section>
+}
+else if ((reports == null || !reports.Any())&& searchPerformed)
+{
+    <div class="no-results">
+        <p>Không tìm thấy biên bản nào phù hợp với thông tin đã nhập.</p>
+    </div>
+}
 
+@code {
     private async Task Search()
     {
-        errorMessage = "";
-        try
-        {
-            // Gọi dịch vụ tìm kiếm
+        searchPerformed = true;
+        errorMessage = string.Empty;
+
+        try {
+            reports = await HomeService
+                .人と乗り物でレポートサーチ(
+                    personId,
+                    vehicleId
+                );
         }
-        catch (Exception)
-        {
-            errorMessage = "Có lỗi xảy ra khi tìm kiếm.";
+        catch (Exception ex) {
+            errorMessage = "Có lỗi xảy ra khi tìm kiếm. Vui lòng thử lại sau.";
+            reports = new List<pbl3_front.Models.Report>();
+            Console.WriteLine($"Search error: {ex.Message}");
         }
     }
 
@@ -50,6 +111,12 @@
     {
         Nav.NavigateTo("/login");
     }
+
+    private bool searchPerformed = false;
+    private string personId = string.Empty;
+    private string vehicleId = string.Empty;
+    private string errorMessage = string.Empty;
+    private List<pbl3_front.Models.Report>? reports;
 }
 
 <style>
