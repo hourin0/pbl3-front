@@ -11,14 +11,20 @@
 <form class="generic-form" @onsubmit="HandleSubmit">
     <div class="form-group">
         <label for="cccd">CCCD/CMND:</label>
-        <input type="text"
-               id="cccd"
-               @bind="person.CCCD"
-               @bind:event="oninput"
-               required />
-        @if (isEditing)
-        {
-            <input type="hidden" @bind="originalCCCD" />
+        @if (!isEditing) {
+            <input type="text"
+                id="cccd"
+                @bind="person.CCCD"
+                @bind:event="oninput"
+                required />
+        }
+        else {
+            <input type="text"
+                id="cccd"
+                @bind="person.CCCD"
+                @bind:event="oninput"
+                disabled
+                required />
         }
     </div>
 
