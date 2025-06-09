@@ -8,6 +8,33 @@ body {
     min-height: 100vh;
 }
 
+/* Yellow button styles */
+.yellow-btn {
+    background: linear-gradient(135deg, #ffd93d 0%, #ffb300 100%);
+    color: #856404;
+    border: 2px solid #ffc107;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.yellow-btn:hover {
+    background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%);
+    border-color: #ff8f00;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+}
+
+.yellow-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+}
+
 /* Sidebar */
 .sidebar {
     width: 220px;
@@ -405,6 +432,8 @@ table td:last-child .btn {
     cursor: pointer;
     border-bottom: 1px solid #eee;
     transition: background-color 0.2s;
+    margin-bottom: 3px;
+    font-size: 0.9rem;
 }
 
 .violation-item:hover {
@@ -1212,6 +1241,37 @@ header .btn-login {
     margin-top: 20px;
 }
 
+/* Styles for grouped violations in reports */
+.violation-item {
+    margin-bottom: 3px;
+    font-size: 0.9rem;
+}
+
+.violation-count {
+    color: #007bff;
+    font-weight: bold;
+    font-size: 0.85rem;
+    margin-left: 5px;
+}
+
+.status-mixed {
+    background: linear-gradient(45deg, #ffc107, #28a745);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: bold;
+}
+
+.status-paid {
+    color: #28a745;
+    font-weight: 500;
+}
+
+.status-unpaid {
+    color: #dc3545; 
+    font-weight: 500;
+}
+
 /* Responsive đơn giản */
 @media (max-width: 768px) {
     body {
@@ -1615,7 +1675,7 @@ code {
 .home-search-form input[type="text"]:focus {
     outline: none;
     border-color: #1a73e8;
-    box-shadow: 0 0 8px rgba(26, 115, 232, 0.5);
+    box-shadow: 0 0 0 0.2rem rgba(26, 115, 232, 0.5);
 }
 
 .btn-search {

@@ -1,5 +1,5 @@
 @page "/reports"
-@inject ReportService ReportService
+@inject pbl3_front.ReportService ReportService
 @inject NavigationManager Nav
 
 <header>
@@ -21,29 +21,55 @@ else {
     <table>
         <thead>
             <tr>
-            <th>ID</th>
-            <th>CCCD</th>
-            <th>Tên</th>
-            <th>Mô tả</th>
-            <th>Trạng thái</th>
-            <th>Hành động</th>
+                <th>ID</th>
+                <th>CCCD</th>
+                <th>Tên</th>
+                <th>Mô tả</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var report in reports) {
+            @foreach (var groupedReport in GetGroupedReports()) {
                 <tr>
-                <td>@report.Report.Id</td>
-                <td>@report.Report.Person.CCCD</td>
-                <td>@report.Report.Person.HoTen</td>
-                <td>@report.Violation.MoTa</td>
-                <td>
-                    <span class="@(report.Report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
-                        @(report.Report.TrangThai == Models.Report.Status.Closed ? "Đã nộp phạt" : "Chưa nộp phạt")
-                    </span>
-                </td>
-                <td>
-                    <button class="btn edit-btn" @onclick="@(() => EditReport(report.Report.Id))">Sửa</button>
-                </td>
+                    <td>@string.Join(", ", groupedReport.ReportIds)</td>
+                    <td>@groupedReport.CCCD</td>
+                    <td>@groupedReport.PersonName</td>
+                    <td>
+                        @foreach (var violation in groupedReport.Violations)
+                        {
+                            <div class="violation-item">
+                                @violation.Description
+                                @if (violation.Count > 1)
+                                {
+                                    <span class="violation-count">(x@violation.Count)</span>
+                                }
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        @if (groupedReport.HasPaidReport && groupedReport.HasUnpaidReport)
+                        {
+                            <span class="status-mixed">Một phần đã nộp</span>
+                        }
+                        else if (groupedReport.HasPaidReport)
+                        {
+                            <span class="status-paid">Đã nộp phạt</span>
+                        }
+                        else
+                        {
+                            <span class="status-unpaid">Chưa nộp phạt</span>
+                        }
+                    </td>                    <td>
+                        @if (groupedReport.ReportIds.Count > 1)
+                        {
+                            <button class="btn yellow-btn" @onclick="@(() => ViewDetails(groupedReport.CCCD))">Chi tiết</button>
+                        }
+                        @if (groupedReport.ReportIds.Count == 1)
+                        {
+                            <button class="btn yellow-btn" @onclick="@(() => EditReport(groupedReport.ReportIds.First()))">Sửa</button>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>
@@ -51,7 +77,7 @@ else {
 }
 
 @code {
-    private List<Models.ReportInfo>? reports;
+    private List<pbl3_front.Models.ReportInfo>? reports;
 
     protected override async Task OnInitializedAsync()
     {
@@ -71,6 +97,52 @@ else {
     private void CreateReport()
     {
         Nav.NavigateTo("/reports/create");
+    }
+
+    private void ViewDetails(string cccd)
+    {
+        Nav.NavigateTo($"/reports/details/{cccd}");
+    }
+
+    public class GroupedReport
+    {
+        public string CCCD { get; set; } = "";
+        public string PersonName { get; set; } = "";
+        public List<int> ReportIds { get; set; } = new();
+        public List<ViolationInfo> Violations { get; set; } = new();
+        public bool HasPaidReport { get; set; }
+        public bool HasUnpaidReport { get; set; }
+    }
+
+    public class ViolationInfo
+    {
+        public string Description { get; set; } = "";
+        public int Count { get; set; }
+    }
+
+    private List<GroupedReport> GetGroupedReports()
+    {
+        if (reports == null) return new List<GroupedReport>();
+
+        return reports
+            .GroupBy(r => r.Report?.Person?.CCCD)
+            .Where(g => !string.IsNullOrEmpty(g.Key))
+            .Select(g => new GroupedReport
+            {
+                CCCD = g.Key!,
+                PersonName = g.First().Report?.Person?.HoTen ?? "N/A",
+                ReportIds = g.Select(r => r.Report?.Id ?? 0).ToList(),
+                Violations = g.GroupBy(r => r.Violation?.MoTa)
+                            .Where(vg => !string.IsNullOrEmpty(vg.Key))
+                            .Select(vg => new ViolationInfo
+                            {
+                                Description = vg.Key!,
+                                Count = vg.Count()
+                            }).ToList(),                HasPaidReport = g.Any(r => r.Report?.TrangThai == pbl3_front.Models.Report.Status.Closed),
+                HasUnpaidReport = g.Any(r => r.Report?.TrangThai == pbl3_front.Models.Report.Status.Open)
+            })
+            .OrderBy(g => g.PersonName)
+            .ToList();
     }
 }
 

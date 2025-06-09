@@ -1,5 +1,5 @@
-﻿@page "/"
-@inject HomeService HomeService
+@page "/"
+@inject pbl3_front.HomeService HomeService
 @inject pbl3_front.AuthService AuthService
 @inject NavigationManager Navigation
 
@@ -18,7 +18,9 @@
                     <button class="btn logout-btn" @onclick="HandleLogout">Đăng xuất</button>
                 </div>
             </div>
-        </header>        <section class="stats">
+        </header>
+
+        <section class="stats">
             <div class="card">
                 <h2>📄 @month_report_count </h2>
                 <p>Biên bản tháng này</p>
@@ -42,25 +44,32 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Mã BB</th>
+                        <th>ID</th>
                         <th>Người vi phạm</th>
                         <th>Ngày lập</th>
-                        <th>Tổng phạt</th>
+                        <th>Địa điểm</th>
                         <th>Trạng thái</th>
+                        <th>Tiền phạt</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var report in recent_reports) {
                         <tr>
-                        <td>@report.Id</td>
-                        <td>@(report.Person?.HoTen ?? "N/A")</td>
-                        <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
-                        <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
-                        <td>
-                            <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
-                                @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
-                            </span>
-                        </td>
+                            <td>@report.Id</td>
+                            <td>@report.Person.HoTen</td>
+                            <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+                            <td>@report.DiaDiem</td>
+                            <td>
+                                @if (report.TrangThai.ToString() == "Closed")
+                                {
+                                    <span class="status status-paid">✅ Đã nộp</span>
+                                }
+                                else
+                                {
+                                    <span class="status status-unpaid">⏳ Chưa nộp</span>
+                                }
+                            </td>
+                            <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
                         </tr>
                     }
                 </tbody>
@@ -76,15 +85,11 @@
         currentUser = await AuthService.GetCurrentUserAsync();
 
         // Lấy dữ liệu thống kê
-        month_report_count = await HomeService
-            .今月のレポート数();
-        reported_vehicle_count = await HomeService
-            .レポートした乗り物数();
-        unpaid_report_count = await HomeService
-            .払わないレポート数();        total_fine_amount = await HomeService
-            .総罰金額();
-        recent_reports = await HomeService
-            .最近のレポート();
+        month_report_count = await HomeService.今月のレポート数();
+        reported_vehicle_count = await HomeService.レポートした乗り物数();
+        unpaid_report_count = await HomeService.払わないレポート数();
+        total_fine_amount = await HomeService.総罰金額();
+        recent_reports = await HomeService.最近のレポート();
     }
 
     private async Task HandleLogout()
@@ -93,11 +98,10 @@
         Navigation.NavigateTo("/default");
     }
 
-    private LoginResponse? currentUser;
+    private pbl3_front.Models.LoginResponse? currentUser;
     private int month_report_count = 0;
     private int reported_vehicle_count = 0;
     private int unpaid_report_count = 0;
     private decimal total_fine_amount = 0;
-    private List<Models.Report> recent_reports = new();
+    private List<pbl3_front.Models.Report> recent_reports = new();
 }
-
