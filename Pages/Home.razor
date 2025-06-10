@@ -14,10 +14,12 @@
                     @if (currentUser != null)
                     {
                         <p>Xin chào, <strong>@currentUser.HoTen</strong> | Đăng nhập lúc: @currentUser.LoginTime.ToString("dd/MM/yyyy HH:mm")</p>
-                    }                    <button class="btn logout-btn" @onclick="HandleLogout">Đăng xuất</button>
+                    }
+                    <button class="btn logout-btn" @onclick="HandleLogout">Đăng xuất</button>
                 </div>
             </div>
-        </header>        <section class="stats">
+        </header>
+        <section class="stats">
             <div class="card">
                 <h2>📄 @month_report_count </h2>
                 <p>Biên bản tháng này</p>
@@ -47,7 +49,8 @@
                         <th>Tổng phạt</th>
                         <th>Trạng thái</th>
                     </tr>
-                </thead>                <tbody>
+                </thead>
+                <tbody>
                     @if (recent_reports != null)
                     {
                         @foreach (var report in recent_reports) {

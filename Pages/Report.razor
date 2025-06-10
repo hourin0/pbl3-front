@@ -7,7 +7,8 @@
     <div class="header-right">
         <input type="text"
             placeholder="Tìm họ tên, CMND..."
-            id="searchInput" />        <button class="btn create-btn" @onclick="CreateReport">
+            id="searchInput" />
+        <button class="btn create-btn" @onclick="CreateReport">
             + Lập biên bản
         </button>
     </div>
@@ -17,7 +18,8 @@
     <p><em> Đang tải </em></p>
 }
 else {
-    <table>        <thead>
+    <table>
+        <thead>
             <tr>
             <th>ID</th>
             <th>CCCD</th>
@@ -30,8 +32,10 @@ else {
             <th>Hành động</th>
             </tr>
         </thead>
-        <tbody>            @foreach (var report in reports) {
-                <tr>                <td>@report.Id</td>
+        <tbody>
+            @foreach (var report in reports) {
+                <tr>
+                <td>@report.Id</td>
                 <td>@report.PersonId</td>
                 <td>@(report.Person?.HoTen ?? "N/A")</td>
                 <td>@String.Join(", ", report.Violations.Select(v => v.MoTa))</td>
