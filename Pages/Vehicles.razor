@@ -5,9 +5,7 @@
 @inject NavigationManager Nav
 
 <header>
-    <h1>Quản Lý Phương Tiện</h1>
-
-    <div class="header-right">
+    <h1>Quản Lý Phương Tiện</h1>    <div class="header-right">
         <input type="text"
             placeholder="Tìm biển số xe..."
             class="search-box"
@@ -15,6 +13,24 @@
             @bind="searchTerm"
             @onkeydown="HandleReturn"
             @bind:event="oninput" />
+
+        <button class="btn search-btn" @onclick="SearchVehicles" disabled="@isSearching">
+            @if (isSearching)
+            {
+                <span>⏳ Đang tìm...</span>
+            }
+            else
+            {
+                <span>🔍 Tìm kiếm</span>
+            }
+        </button>
+
+        @if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            <button class="btn clear-search-btn" @onclick="ClearSearch">
+                ✖ Xóa
+            </button>
+        }
 
         <button class="btn create-btn" @onclick="CreateVehicle">
             + Thêm phương tiện
@@ -25,7 +41,20 @@
 @if (vehicles == null || brands == null || types == null) {
     <p><em>Đang tải dữ liệu...</em></p>
 }
-else {
+else {    @if (hasSearched && !string.IsNullOrWhiteSpace(searchTerm) && filteredVehicles.Any())
+    {
+        <div class="search-info">
+            <span>Tìm thấy @filteredVehicles.Count kết quả cho "@searchTerm"</span>
+            <button class="clear-search-btn" @onclick="ClearSearch">Xóa tìm kiếm</button>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(searchTerm) && !filteredVehicles.Any())
+    {
+        <div class="error-message">
+            Không tìm thấy phương tiện nào có biển số "@searchTerm"
+        </div>
+    }
+
     <table>
         <thead>
             <tr>
@@ -142,14 +171,25 @@ else {
                 .Where(v => v.Id.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
                 .ToList() ?? new List<Models.Vehicle>();
         }
-    }
-
-    private async Task HandleReturn(KeyboardEventArgs e)
+    }    private void HandleReturn(KeyboardEventArgs e)
     {
         if (e.Key == "Enter")
         {
-            FilterVehicles();
+            SearchVehicles();
         }
+    }private void SearchVehicles()
+    {
+        isSearching = true;
+        hasSearched = true;
+        FilterVehicles();
+        isSearching = false;
+    }
+
+    private void ClearSearch()
+    {
+        searchTerm = string.Empty;
+        hasSearched = false;
+        FilterVehicles();
     }
 
     private List<Models.Vehicle>? vehicles;
@@ -157,6 +197,8 @@ else {
     private List<Models.Brand>? brands;
     private List<Models.Type>? types;
     private string searchTerm = string.Empty;
+    private bool isSearching = false;
+    private bool hasSearched = false;
     private bool showDeleteModal = false;
     private string vehicleToDeleteId = string.Empty;
 }

@@ -60,8 +60,10 @@
                             <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
                             <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
                             <td>
-                                <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
-                                    @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+                                <span class="@(report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                                    @(report.NgayNopPhat.HasValue ?
+                                    DateOnly.FromDateTime(report.NgayNopPhat.Value) :
+                                    "⏳ Chưa nộp phạt")
                                 </span>
                             </td>
                             </tr>

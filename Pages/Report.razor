@@ -7,13 +7,37 @@
     <h1>Danh sách biên bản</h1>
     <div class="header-right">
         <input type="text"
-            placeholder="Tìm họ tên, CMND..."
-            id="searchInput" />
+            placeholder="Tìm họ tên, CCCD..."
+            @bind="searchQuery"
+            @onkeypress="HandleKeyPress" />
+        <button class="btn search-btn" @onclick="SearchReports" disabled="@isSearching">
+            @if (isSearching)
+            {
+                <span>⏳ Tìm...</span>
+            }
+            else
+            {
+                <span>🔍 Tìm kiếm</span>
+            }
+        </button>
         <button class="btn create-btn" @onclick="CreateReport">
             + Lập biên bản
         </button>
     </div>
 </header>
+
+@if (!string.IsNullOrEmpty(searchErrorMessage))
+{
+    <div class="error-message">@searchErrorMessage</div>
+}
+
+@if (isShowingSearchResults)
+{
+    <div class="search-info">
+        <span>🔍 Kết quả tìm kiếm cho: "<strong>@lastSearchQuery</strong>" - @(reports?.Count ?? 0) biên bản</span>
+        <button class="btn clear-search-btn" @onclick="ClearSearch">Xóa tìm kiếm</button>
+    </div>
+}
 
 @if (reports == null) {
     <p><em> Đang tải </em></p>
@@ -61,6 +85,14 @@ else {
 
 @code {
     private List<Models.ReportVio>? reports;
+    private List<Models.ReportVio>? allReports; // Lưu trữ tất cả biên bản
+    
+    // Search variables
+    private string searchQuery = string.Empty;
+    private string lastSearchQuery = string.Empty;
+    private string searchErrorMessage = string.Empty;
+    private bool isSearching = false;
+    private bool isShowingSearchResults = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -70,6 +102,81 @@ else {
     private async Task LoadReports()
     {
         reports = await ReportService.GetReportViosAsync();
+        allReports = reports; // Lưu trữ bản sao
+    }
+
+    private async Task SearchReports()
+    {
+        if (string.IsNullOrWhiteSpace(searchQuery))
+        {
+            searchErrorMessage = "Vui lòng nhập từ khóa tìm kiếm.";
+            return;
+        }
+
+        if (searchQuery.Length < 2)
+        {
+            searchErrorMessage = "Từ khóa tìm kiếm phải có ít nhất 2 ký tự.";
+            return;
+        }
+
+        isSearching = true;
+        searchErrorMessage = string.Empty;
+
+        try
+        {
+            // Đảm bảo có dữ liệu để tìm kiếm
+            if (allReports == null)
+            {
+                await LoadReports();
+            }
+
+            // Tìm kiếm trong dữ liệu hiện có
+            var filteredReports = allReports?.Where(r =>
+                (!string.IsNullOrEmpty(r.PersonId) && r.PersonId.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(r.Person?.HoTen) && r.Person.HoTen.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(r.VehicleId) && r.VehicleId.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) ||
+                r.Violations.Any(v => v.MoTa.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))
+            ).ToList();
+
+            reports = filteredReports;
+            lastSearchQuery = searchQuery;
+            isShowingSearchResults = true;
+        }
+        catch (Exception ex)
+        {
+            searchErrorMessage = "Đã xảy ra lỗi khi tìm kiếm: " + ex.Message;
+        }
+        finally
+        {
+            isSearching = false;
+        }
+    }
+
+    private async Task ClearSearch()
+    {
+        searchQuery = string.Empty;
+        lastSearchQuery = string.Empty;
+        searchErrorMessage = string.Empty;
+        isShowingSearchResults = false;
+        
+        // Khôi phục tất cả biên bản
+        reports = allReports;
+        
+        // Nếu chưa có dữ liệu, load lại
+        if (reports == null)
+        {
+            await LoadReports();
+        }
+        
+        StateHasChanged();
+    }
+
+    private async Task HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SearchReports();
+        }
     }
 
     private void EditReport(int id)
@@ -80,7 +187,9 @@ else {
     private void CreateReport()
     {
         Nav.NavigateTo("/reports/create");
-    }    private async Task RefreshReports()
+    }
+
+    private async Task RefreshReports()
     {
         await LoadReports();
         StateHasChanged();

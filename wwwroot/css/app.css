@@ -202,8 +202,8 @@ table td:last-child .btn {
 
 .header-right {
     display: flex;
+    gap: 10px;
     align-items: center;
-    gap: 15px;
 }
 
 .header-right input {
@@ -218,6 +218,65 @@ table td:last-child .btn {
 .header-right input:focus {
     outline: none;
     border-color: #007BFF;
+}
+
+.search-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.search-btn:hover:not(:disabled) {
+    background: #0056b3;
+}
+
+.search-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.clear-search-btn {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.clear-search-btn:hover {
+    background: #545b62;
+}
+
+.search-info {
+    background: #e7f3ff;
+    border: 1px solid #b3d7ff;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.search-info span {
+    color: #0056b3;
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
 }
 
 /* Nút các loại chung */
@@ -1791,4 +1850,89 @@ body.login-page {
 /* Tooltip for truncated text */
 table td[title] {
     cursor: help;
+}
+
+/* Reports page search functionality */
+.header-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.search-btn:hover:not(:disabled) {
+    background: #0056b3;
+}
+
+.search-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.clear-search-btn {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.clear-search-btn:hover {
+    background: #545b62;
+}
+
+.search-info {
+    background: #e7f3ff;
+    border: 1px solid #b3d7ff;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.search-info span {
+    color: #0056b3;
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+/* Responsive adjustments for search */
+@media (max-width: 768px) {
+    .header-right {
+        flex-direction: column;
+        gap: 5px;
+        align-items: stretch;
+    }
+    
+    .header-right input {
+        width: 100%;
+    }
+    
+    .search-info {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
 }

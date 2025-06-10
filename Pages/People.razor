@@ -3,9 +3,7 @@
 @inject NavigationManager Nav
 
 <header>
-    <h1>Quản Lý Người</h1>
-
-    <div class="header-right">
+    <h1>Quản Lý Người</h1>    <div class="header-right">
         <input type="text"
             placeholder="Tìm họ tên, CMND..."
             class="search-box"
@@ -13,6 +11,24 @@
             @bind="searchTerm"
             @onkeydown="HandleReturn"
             @bind:event="oninput" />
+
+        <button class="btn search-btn" @onclick="SearchPeople" disabled="@isSearching">
+            @if (isSearching)
+            {
+                <span>⏳ Đang tìm...</span>
+            }
+            else
+            {
+                <span>🔍 Tìm kiếm</span>
+            }
+        </button>
+
+        @if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            <button class="btn clear-search-btn" @onclick="ClearSearch">
+                ✖ Xóa
+            </button>
+        }
 
         <button class="btn create-btn" @onclick="CreatePerson">
             + Thêm người
@@ -23,7 +39,20 @@
 @if (people == null) {
     <p><em> Đang tải </em></p>
 }
-else {
+else {    @if (hasSearched && !string.IsNullOrWhiteSpace(searchTerm) && people.Any())
+    {
+        <div class="search-info">
+            <span>Tìm thấy @people.Count kết quả cho "@searchTerm"</span>
+            <button class="clear-search-btn" @onclick="ClearSearch">Xóa tìm kiếm</button>
+        </div>
+    }
+    else if (hasSearched && !string.IsNullOrWhiteSpace(searchTerm) && !people.Any())
+    {
+        <div class="error-message">
+            Không tìm thấy kết quả nào cho "@searchTerm"
+        </div>
+    }
+
     <table>
         <thead>
             <tr>
@@ -123,16 +152,29 @@ else {
             people = await PersonService.GetAsync();
         else
             people = await PersonService.SearchAsync(searchTerm);
-    }
-
-    private async Task HandleReturn(KeyboardEventArgs e)
+    }    private async Task HandleReturn(KeyboardEventArgs e)
     {
         if (e.Key == "Enter")
-            await ReloadSearch();
+            await SearchPeople();
+    }    private async Task SearchPeople()
+    {
+        isSearching = true;
+        hasSearched = true;
+        await ReloadSearch();
+        isSearching = false;
+    }
+
+    private async Task ClearSearch()
+    {
+        searchTerm = string.Empty;
+        hasSearched = false;
+        await ReloadSearch();
     }
 
     private List<Models.Person>? people;
     private string searchTerm = String.Empty;
+    private bool isSearching = false;
+    private bool hasSearched = false;
     private bool showDeleteModal = false;
     private string personToDeleteId = string.Empty;
     private string personToDeleteName = string.Empty;
