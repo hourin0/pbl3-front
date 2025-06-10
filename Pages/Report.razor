@@ -45,7 +45,7 @@ else {
                 <td>@report.TongPhat.ToString("N0") VNĐ</td>
                 <td>
                     <span class="@(report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
-                        @(report.NgayNopPhat == null ? "Chưa nộp phạt" : report.NgayNopPhat)
+                        @(report.NgayNopPhat == null ? "Chưa nộp phạt" : DateOnly.FromDateTime(report.NgayNopPhat??DateTime.Now))
                     </span>
                 </td>
                 <td>

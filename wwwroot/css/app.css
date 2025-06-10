@@ -1919,7 +1919,7 @@ body.login-page {
 .reports-page table td:nth-child(8) {
     width: 11%;
     text-align: center;
-    white-space: nowrap;
+    white-space: wrap;
 }
 
 .reports-page table th:nth-child(9),  /* Hành động column */
