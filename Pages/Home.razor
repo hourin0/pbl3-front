@@ -14,8 +14,7 @@
                     @if (currentUser != null)
                     {
                         <p>Xin chào, <strong>@currentUser.HoTen</strong> | Đăng nhập lúc: @currentUser.LoginTime.ToString("dd/MM/yyyy HH:mm")</p>
-                    }
-                    <button class="btn logout-btn" @onclick="HandleLogout">Đăng xuất</button>
+                    }                    <button class="btn logout-btn" @onclick="HandleLogout">Đăng xuất</button>
                 </div>
             </div>
         </header>        <section class="stats">
@@ -48,20 +47,22 @@
                         <th>Tổng phạt</th>
                         <th>Trạng thái</th>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var report in recent_reports) {
-                        <tr>
-                        <td>@report.Id</td>
-                        <td>@(report.Person?.HoTen ?? "N/A")</td>
-                        <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
-                        <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
-                        <td>
-                            <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
-                                @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
-                            </span>
-                        </td>
-                        </tr>
+                </thead>                <tbody>
+                    @if (recent_reports != null)
+                    {
+                        @foreach (var report in recent_reports) {
+                            <tr>
+                            <td>@report.Id</td>
+                            <td>@(report.Person?.HoTen ?? "N/A")</td>
+                            <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+                            <td>@(report.TongPhat.ToString("N0")) VNĐ</td>
+                            <td>
+                                <span class="status @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                                    @(report.TrangThai == pbl3_front.Models.Report.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+                                </span>
+                            </td>
+                            </tr>
+                        }
                     }
                 </tbody>
             </table>
@@ -92,6 +93,13 @@
     {
         await AuthService.LogoutAsync();
         Navigation.NavigateTo("/default");
+    }
+
+    private async Task RefreshData()
+    {
+        // Refresh all data
+        await OnInitializedAsync();
+        StateHasChanged();
     }
 
     private LoginResponse? currentUser;

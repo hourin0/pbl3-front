@@ -7,8 +7,7 @@
     <div class="header-right">
         <input type="text"
             placeholder="Tìm họ tên, CMND..."
-            id="searchInput" />
-        <button class="btn create-btn" @onclick="CreateReport">
+            id="searchInput" />        <button class="btn create-btn" @onclick="CreateReport">
             + Lập biên bản
         </button>
     </div>
@@ -18,24 +17,27 @@
     <p><em> Đang tải </em></p>
 }
 else {
-    <table>
-        <thead>
+    <table>        <thead>
             <tr>
             <th>ID</th>
             <th>CCCD</th>
             <th>Tên</th>
             <th>Mô tả</th>
+            <th>Ngày lập</th>
+            <th>Địa điểm</th>
+            <th>Tổng phạt</th>
             <th>Trạng thái</th>
             <th>Hành động</th>
             </tr>
         </thead>
-        <tbody>
-            @foreach (var report in reports) {
-                <tr>
-                <td>@report.Id</td>
+        <tbody>            @foreach (var report in reports) {
+                <tr>                <td>@report.Id</td>
                 <td>@report.PersonId</td>
-                <td>@report.Person.HoTen</td>
-                <td>@String.Join(",", report.Violations.Select(v => v.MoTa))</td>
+                <td>@(report.Person?.HoTen ?? "N/A")</td>
+                <td>@String.Join(", ", report.Violations.Select(v => v.MoTa))</td>
+                <td>@report.NgayLap.ToString("dd/MM/yyyy")</td>
+                <td>@report.DiaDiem</td>
+                <td>@report.TongPhat.ToString("N0") VNĐ</td>
                 <td>
                     <span class="@(report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
                         @(report.TrangThai == Models.Report.Status.Closed ? "Đã nộp phạt" : "Chưa nộp phạt")
@@ -71,6 +73,12 @@ else {
     private void CreateReport()
     {
         Nav.NavigateTo("/reports/create");
+    }
+
+    private async Task RefreshReports()
+    {
+        await LoadReports();
+        StateHasChanged();
     }
 }
 

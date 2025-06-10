@@ -4,6 +4,7 @@ public class ReportFilterQuery {
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public Report.Status? PaymentStatus { get; set; }
+    public long? Timestamp { get; set; }
 }
 
 public class FilteredStatistics {

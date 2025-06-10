@@ -30,8 +30,7 @@
                         <option value="@((int)ReportModel.Status.Closed)">Đã nộp phạt</option>
                     </select>
                 </div>
-                <div class="filter-group">
-                    <button class="btn btn-primary" @onclick="ApplyFilters" disabled="@isLoading">
+                <div class="filter-group">                    <button class="btn btn-primary" @onclick="ApplyFilters" disabled="@isLoading">
                         @if (isLoading)
                         {
                             <span>⏳ Đang tải...</span>
@@ -204,6 +203,11 @@
         {
             isLoading = false;
         }
+    }
+
+    private async Task RefreshData()
+    {
+        await ApplyFilters();
     }
 
     private double GetPaymentPercentage()

@@ -9,11 +9,12 @@ public class StatisticsService {
 
     public StatisticsService(HttpClient http) {
         _http = http;
-    }
-
-    public async Task<FilteredStatistics?> GetStatisticsByFiltersAsync(ReportFilterQuery query)
+    }    public async Task<FilteredStatistics?> GetStatisticsByFiltersAsync(ReportFilterQuery query)
     {
         try {
+            // Add timestamp to force refresh
+            query.Timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
+            
             var response = await _http.PostAsJsonAsync("api/statistics/statistics-by-filters", query);
             if (response.IsSuccessStatusCode)
             {
@@ -29,6 +30,9 @@ public class StatisticsService {
     public async Task<List<ReportModel>?> GetReportsByFiltersAsync(ReportFilterQuery query)
     {
         try {
+            // Add timestamp to force refresh
+            query.Timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
+            
             var response = await _http.PostAsJsonAsync("api/statistics/reports-by-filters", query);
             if (response.IsSuccessStatusCode)
             {

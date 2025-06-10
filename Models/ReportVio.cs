@@ -8,8 +8,7 @@ public class ReportVio : Report {
             .Where(i => i.Report != null && i.Violation != null)
             .GroupBy(i => i.Report!.Id)
             .Select(group => {
-                var report = group.First().Report!;
-                return new ReportVio {
+                var report = group.First().Report!;                return new ReportVio {
                     Id = report.Id,
                     PersonId = report.PersonId,
                     PoliceId = report.PoliceId,
@@ -17,6 +16,7 @@ public class ReportVio : Report {
                     NgayLap = report.NgayLap,
                     TrangThai = report.TrangThai,
                     DiaDiem = report.DiaDiem,
+                    TongPhat = report.TongPhat,
                     Person = report.Person,
                     Vehicle = report.Vehicle,
                     Police = report.Police,
