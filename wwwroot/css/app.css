@@ -1672,8 +1672,6 @@ body.login-page {
     color: #333;
 }
 
-
-
 .login-form input[type="text"]:focus,
 .login-form input[type="password"]:focus {
     outline: none;

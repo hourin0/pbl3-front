@@ -102,7 +102,7 @@
                             <th>Ngày lập</th>
                             <th>Địa điểm</th>
                             <th>Tổng phạt</th>
-                            <th>Trạng thái</th>
+                            <th>Ngày nộp phạt</th>
                             <th>Cán bộ lập biên bản</th>
                         </tr>
                     </thead>
@@ -121,8 +121,10 @@
                                 <td>@report.DiaDiem</td>
                                 <td class="fine-amount">@report.TongPhat.ToString("N0") VNĐ</td>
                                 <td>
-                                    <span class="status-badge @(report.TrangThai == ReportModel.Status.Closed ? "status-paid" : "status-unpaid")">
-                                        @(report.TrangThai == ReportModel.Status.Closed ? "✅ Đã nộp" : "⏳ Chưa nộp")
+                                    <span class="@(report.TrangThai == Models.Report.Status.Closed ? "status-paid" : "status-unpaid")">
+                                        @(report.NgayNopPhat.HasValue ?
+                                            DateOnly.FromDateTime(report.NgayNopPhat.Value) :
+                                            "Chưa nộp phạt")
                                     </span>
                                 </td>
                                 <td>@(report.Police?.Person?.HoTen ?? "N/A")</td>
