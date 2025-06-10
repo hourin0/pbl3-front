@@ -1,6 +1,8 @@
 @page "/brands"
 @inject BrandService BrandService
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
 <header>
     <h1>Quản Lý Hãng Xe</h1>
     <a href="" class="btn create-btn">Thêm Hãng Xe Mới</a>
@@ -36,6 +38,8 @@ else {
         </tbody>
     </table>
 }
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     List<Models.Brand>? brands;

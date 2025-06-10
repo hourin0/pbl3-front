@@ -1,6 +1,8 @@
 @page "/violations"
 @inject ViolationService ViolationService
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
 <h3>Violations</h3>
 
 @if (violations == null)
@@ -16,6 +18,8 @@ else
         }
     </ul>
 }
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     List<Models.Violation>? violations;

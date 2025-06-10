@@ -2,6 +2,9 @@
 @inject ReportService ReportService
 @inject NavigationManager Nav
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
+<PageTitle> Danh sách biên bản </PageTitle>
 <div class="reports-page">
 <header>
     <h1>Danh sách biên bản</h1>
@@ -82,11 +85,14 @@ else {
         </tbody>
     </table>
 }
+</div>
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     private List<Models.ReportVio>? reports;
     private List<Models.ReportVio>? allReports; // Lưu trữ tất cả biên bản
-    
+
     // Search variables
     private string searchQuery = string.Empty;
     private string lastSearchQuery = string.Empty;
@@ -158,16 +164,16 @@ else {
         lastSearchQuery = string.Empty;
         searchErrorMessage = string.Empty;
         isShowingSearchResults = false;
-        
+
         // Khôi phục tất cả biên bản
         reports = allReports;
-        
+
         // Nếu chưa có dữ liệu, load lại
         if (reports == null)
         {
             await LoadReports();
         }
-        
+
         StateHasChanged();
     }
 
@@ -195,5 +201,4 @@ else {
         StateHasChanged();
     }
 }
-</div>
 

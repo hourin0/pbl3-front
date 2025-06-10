@@ -1,6 +1,9 @@
 @page "/types"
 @inject TypeService TypeService
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
+<PageTitle> Quản lí người </PageTitle>
 <header>
     <h1>Quản Lý Loại Xe</h1>
     <a href="" class="btn create-btn">Thêm Loại Xe Mới</a>
@@ -36,6 +39,8 @@ else {
         </tbody>
     </table>
 }
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     List<Models.Type>? types;

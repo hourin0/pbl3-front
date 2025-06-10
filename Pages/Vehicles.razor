@@ -4,8 +4,12 @@
 @inject TypeService TypeService
 @inject NavigationManager Nav
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
+<PageTitle> Quản lí phương tiện </PageTitle>
 <header>
-    <h1>Quản Lý Phương Tiện</h1>    <div class="header-right">
+    <h1>Quản Lý Phương Tiện</h1>
+    <div class="header-right">
         <input type="text"
             placeholder="Tìm biển số xe..."
             class="search-box"
@@ -87,6 +91,8 @@ else {    @if (hasSearched && !string.IsNullOrWhiteSpace(searchTerm) && filtered
         </tbody>
     </table>
 }
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @if (showDeleteModal)
 {
@@ -171,13 +177,17 @@ else {    @if (hasSearched && !string.IsNullOrWhiteSpace(searchTerm) && filtered
                 .Where(v => v.Id.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
                 .ToList() ?? new List<Models.Vehicle>();
         }
-    }    private void HandleReturn(KeyboardEventArgs e)
+    }
+
+    private void HandleReturn(KeyboardEventArgs e)
     {
         if (e.Key == "Enter")
         {
             SearchVehicles();
         }
-    }private void SearchVehicles()
+    }
+
+    private void SearchVehicles()
     {
         isSearching = true;
         hasSearched = true;

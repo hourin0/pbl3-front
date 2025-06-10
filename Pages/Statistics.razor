@@ -5,6 +5,8 @@
 @inject StatisticsService StatisticsService
 @inject NavigationManager Nav
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
 <PageTitle>Thống kê biên bản vi phạm</PageTitle>
 
 <div class="statistics-container">
@@ -149,6 +151,8 @@
             <p>❌ @errorMessage</p>
         </div>    }
 </div>
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     private ReportFilterQuery filterQuery = new();

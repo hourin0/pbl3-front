@@ -4,6 +4,9 @@
 @inject PersonService PersonService
 @inject NavigationManager Nav
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
+<PageTitle> Chỉnh sửa thông tin người </PageTitle>
 <header>
     <h1>@(isEditing ? "Sửa Thông Tin Người" : "Thêm Người Mới")</h1>
 </header>
@@ -69,6 +72,8 @@
         <p>@errorMessage</p>
     </div>
 }
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     [Parameter]

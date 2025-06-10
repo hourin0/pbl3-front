@@ -10,6 +10,9 @@
 @inject NavigationManager Nav
 @inject IJSRuntime JSRuntime
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
+<PageTitle>@(isEditing ? "Sửa Biên bản Vi phạm" : "Tạo Biên bản Vi phạm Mới")</PageTitle>
 <header>
     <h1>@(isEditing ? "Sửa Biên bản Vi phạm" : "Tạo Biên bản Vi phạm Mới")</h1>
 </header>
@@ -218,6 +221,8 @@
     </button>
 </div>
 </EditForm>
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     [Parameter]

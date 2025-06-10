@@ -2,8 +2,12 @@
 @inject PersonService PersonService
 @inject NavigationManager Nav
 
+<pbl3_front.Components.AuthorizeView RedirectToLogin=true>
+<ChildContent>
+<PageTitle> Quản lí người </PageTitle>
 <header>
-    <h1>Quản Lý Người</h1>    <div class="header-right">
+    <h1>Quản Lý Người</h1>
+    <div class="header-right">
         <input type="text"
             placeholder="Tìm họ tên, CMND..."
             class="search-box"
@@ -102,6 +106,8 @@ else {    @if (hasSearched && !string.IsNullOrWhiteSpace(searchTerm) && people.A
         </div>
     </div>
 }
+</ChildContent>
+</pbl3_front.Components.AuthorizeView>
 
 @code {
     protected override async Task OnInitializedAsync()
