@@ -1519,30 +1519,6 @@ code {
     font-size: 0.9rem;
 }
 
-.vehicle-selection {
-    margin-top: 10px;
-}
-
-.vehicle-selection select {
-    margin-top: 5px;
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    background-color: #f8f9fa;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.vehicle-selection select:focus {
-    border-color: #80bdff;
-    outline: 0;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
-.vehicle-selection option {
-    padding: 8px;
-}
-
 /* Loading indicator */
 .loading-indicator {
     display: inline-block;
