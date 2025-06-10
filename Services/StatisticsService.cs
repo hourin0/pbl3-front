@@ -16,9 +16,6 @@ public class StatisticsService {
         ReportFilterQuery query)
     {
         try {
-            // Add timestamp to force refresh
-            query.Timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
-
             var response = await _http.PostAsJsonAsync(
                 "api/statistics/statistics-by-filters",
                 query);
@@ -36,9 +33,6 @@ public class StatisticsService {
         ReportFilterQuery query)
     {
         try {
-            // Add timestamp to force refresh
-            query.Timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
-
             var response = await _http.PostAsJsonAsync(
                 "api/statistics/reports-by-filters",
                 query);
