@@ -17,6 +17,7 @@ public class ReportVio : Report {
                     NgayLap = report.NgayLap,
                     TrangThai = report.TrangThai,
                     DiaDiem = report.DiaDiem,
+                    NgayNopPhat = report.NgayNopPhat,
                     TongPhat = report.TongPhat,
                     Person = report.Person,
                     Vehicle = report.Vehicle,

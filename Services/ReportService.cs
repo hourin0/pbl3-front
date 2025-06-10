@@ -72,6 +72,8 @@ public class ReportService {
         Models.Report r,
         List<Models.Violation> vs)
     {
+        if (r.TrangThai == Models.Report.Status.Closed)
+            r.NgayNopPhat = DateTime.Now;
         var response = await _http.PostAsJsonAsync("api/report", r);
         if (!response.IsSuccessStatusCode)
             return false;
