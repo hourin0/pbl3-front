@@ -94,6 +94,9 @@ public class ReportService {
                 return false;
         }
 
+        await _http.GetAsync("api/miyako/purge");
+        await _http.GetAsync("api/miyako/recalc");
+
         return true;
     }
 
