@@ -24,13 +24,15 @@
                     <input type="date" id="endDate" @bind="filterQuery.EndDate" />
                 </div>
                 <div class="filter-group">
-                    <label for="paymentStatus">Trạng thái thanh toán:</label>                    <select id="paymentStatus" @bind="selectedPaymentStatus">
+                    <label for="paymentStatus">Trạng thái thanh toán:</label>
+                    <select id="paymentStatus" @bind="selectedPaymentStatus">
                         <option value="">Tất cả</option>
                         <option value="@((int)ReportModel.Status.Open)">Chưa nộp phạt</option>
                         <option value="@((int)ReportModel.Status.Closed)">Đã nộp phạt</option>
                     </select>
                 </div>
-                <div class="filter-group">                    <button class="btn btn-primary" @onclick="ApplyFilters" disabled="@isLoading">
+                <div class="filter-group">
+                <button class="btn btn-primary" @onclick="ApplyFilters" disabled="@isLoading">
                         @if (isLoading)
                         {
                             <span>⏳ Đang tải...</span>
@@ -104,7 +106,8 @@
                             <th>Cán bộ lập biên bản</th>
                         </tr>
                     </thead>
-                    <tbody>                        @foreach (var report in reports)
+                    <tbody>
+                        @foreach (var report in reports)
                         {
                             <tr class="@(report.TrangThai == ReportModel.Status.Closed ? "paid-row" : "unpaid-row")">
                                 <td>@report.Id</td>
@@ -159,7 +162,7 @@
         // Mặc định lọc trong 30 ngày gần nhất
         filterQuery.EndDate = DateTime.Today;
         filterQuery.StartDate = DateTime.Today.AddDays(-30);
-        
+
         await ApplyFilters();
     }
 
