@@ -7,19 +7,24 @@ namespace pbl3_front.Services;
 public class StatisticsService {
     private readonly HttpClient _http;
 
-    public StatisticsService(HttpClient http) {
+    public StatisticsService(HttpClient http)
+    {
         _http = http;
-    }    public async Task<FilteredStatistics?> GetStatisticsByFiltersAsync(ReportFilterQuery query)
+    }
+
+    public async Task<FilteredStatistics?> GetStatisticsByFiltersAsync(
+        ReportFilterQuery query)
     {
         try {
             // Add timestamp to force refresh
             query.Timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
-            
-            var response = await _http.PostAsJsonAsync("api/statistics/statistics-by-filters", query);
+
+            var response = await _http.PostAsJsonAsync(
+                "api/statistics/statistics-by-filters",
+                query);
             if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<FilteredStatistics>();
-            }
+                return await response.Content
+                    .ReadFromJsonAsync<FilteredStatistics>();
             return null;
         }
         catch {
@@ -27,17 +32,19 @@ public class StatisticsService {
         }
     }
 
-    public async Task<List<ReportModel>?> GetReportsByFiltersAsync(ReportFilterQuery query)
+    public async Task<List<ReportModel>?> GetReportsByFiltersAsync(
+        ReportFilterQuery query)
     {
         try {
             // Add timestamp to force refresh
             query.Timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
-            
-            var response = await _http.PostAsJsonAsync("api/statistics/reports-by-filters", query);
+
+            var response = await _http.PostAsJsonAsync(
+                "api/statistics/reports-by-filters",
+                query);
             if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<List<ReportModel>>();
-            }
+                return await response.Content
+                    .ReadFromJsonAsync<List<ReportModel>>();
             return null;
         }
         catch {
@@ -45,3 +52,4 @@ public class StatisticsService {
         }
     }
 }
+
