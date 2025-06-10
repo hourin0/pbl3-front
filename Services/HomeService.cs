@@ -30,12 +30,14 @@ public class HomeService {
             return Models.LoginResult.Failed;
 
         return Models.LoginResult.UnErr;
-    }    public async Task<int> 払わないレポート数()
+    }
+
+    public async Task<int> 払わないレポート数()
     {
         // Add timestamp to bypass cache
         var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
         var url = $"api/report?_t={timestamp}";
-        
+
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>(url);
 
@@ -48,13 +50,15 @@ public class HomeService {
         );
 
         return unpaid.Count();
-    }public async Task<List<Models.Report>>
+    }
+
+    public async Task<List<Models.Report>>
         最近のレポート()
     {
         // Add timestamp to bypass cache
         var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
         var url = $"api/report?_t={timestamp}";
-        
+
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>(url);
 
@@ -67,13 +71,15 @@ public class HomeService {
             .ToList();
 
         return recent;
-    }    public async Task<List<Models.Report>?>
+    }
+
+    public async Task<List<Models.Report>?>
         人と乗り物でレポートサーチ(string person, string vehicle)
     {
         // Add timestamp to bypass cache
         var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
         var url = $"api/report?_t={timestamp}";
-        
+
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>(url);
 
@@ -89,12 +95,14 @@ public class HomeService {
             return null;
 
         return filtered;
-    }public async Task<int> 今月のレポート数()
+    }
+
+    public async Task<int> 今月のレポート数()
     {
         // Add timestamp to bypass cache
         var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
         var url = $"api/report?_t={timestamp}";
-        
+
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>(url);
 
@@ -106,12 +114,14 @@ public class HomeService {
         );
 
         return this_month.Count();
-    }    public async Task<int> レポートした乗り物数()
+    }
+
+    public async Task<int> レポートした乗り物数()
     {
         // Add timestamp to bypass cache
         var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
         var url = $"api/report?_t={timestamp}";
-        
+
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>(url);
 
@@ -128,7 +138,7 @@ public class HomeService {
         // Add timestamp to bypass cache
         var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
         var url = $"api/report?_t={timestamp}";
-        
+
         var reports = await _http.GetFromJsonAsync
             <List<Models.Report>>(url);
 
