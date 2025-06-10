@@ -44,7 +44,7 @@
     </div>
 }
 
-<form class="generic-form">
+<EditForm Model="this" class="generic-form" OnValidSubmit="HandleSubmit">
 
 <div class="form-group">
     <label for="offenderId">CCCD Người vi phạm</label>
@@ -210,14 +210,14 @@
 </div>
 
 <div class="form-actions">
-    <button type="button" @onclick="HandleSubmit" class="btn submit-btn">
+    <button type="submit" class="btn submit-btn">
         @(isEditing ? "Cập nhật" : "Lưu Biên bản")
     </button>
     <button @onclick="GoBack" class="btn cancel-btn">
         Hủy
     </button>
 </div>
-</form>
+</EditForm>
 
 @code {
     [Parameter]
