@@ -73,20 +73,22 @@ public class HomeService {
         return recent;
     }
 
-    public async Task<List<Models.Report>?>
+    public async Task<List<Models.ReportVio>?>
         人と乗り物でレポートサーチ(string person, string vehicle)
     {
         // Add timestamp to bypass cache
         var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
-        var url = $"api/report?_t={timestamp}";
+        var url = $"api/reportinfo?_t={timestamp}";
 
         var reports = await _http.GetFromJsonAsync
-            <List<Models.Report>>(url);
+            <List<Models.ReportInfo>>(url);
 
         if (reports == null)
             return new();
 
-        var filtered = reports.Where(r =>
+        var r = Models.ReportVio.GroupReports(reports);
+
+        var filtered = r.Where(r =>
             r.PersonId == person &&
             r.VehicleId == vehicle)
             .ToList();
